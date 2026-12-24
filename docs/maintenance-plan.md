@@ -1,0 +1,198 @@
+# Maintenance plan
+
+How Property Pulse is being tested, secured and fixed, and what to do next. What has been done is in the [release notes](release-notes.md), and how
+to release and run the site in the [runbook](runbook.md). For the practical details needed to pick the work up in a new session, see
+[session-handoff.md](session-handoff.md).
+
+**The repository is public.** Never write passwords, keys, database addresses or account emails here. A weakness that
+isn't fixed yet goes in the maintainer's private security repository, never here, in a commit or in a pull request.
+
+## Where things stand
+
+Checked 2026-12-24 on `8d72bc6`, with Node.js 22.
+
+| Check | Result |
+|---|---|
+| Unit tests (`npm run test:coverage`) | 124 pass |
+| Coverage | 100% of statements, branches, functions and lines, which is also the minimum |
+| Lint (`npm run lint`) | not set up: ESLint isn't installed |
+| Build (`npm run build`) | works, but only with a database it can reach |
+| Packages (`npm audit`) | not clean: [task 1](#1-update-the-packages-and-check-what-is-live) |
+| CI | none |
+| Browser and real-database tests | none |
+
+**100% coverage doesn't mean that it works.** It means that every line ran in a test. MongoDB, NextAuth and Next.js are replaced by stand-ins, and
+forms are tested apart from the actions that read them. All the problems [below](#5-fix-the-functionality-issues) are in code with 100% coverage. What's
+missing is tests with a real database, and of the page and its action together.
+
+## Approach
+
+The same loop for every area:
+
+1. **Read the code first, then write tests for what it *should* do,** not for what it does now.
+2. **Prove each test catches its bug.** Run it against the old code and see it fail, then apply the fix.
+3. **Fix the smallest thing that makes the test pass.** List anything else found as a follow-up.
+4. **One pull request per area,** which says what changed, which bugs were found, how the tests were checked, and any change
+   in behaviour.
+
+Principles behind the fixes:
+
+- **Every server action checks for itself** who is asking, what is theirs, and that the input is what it expects. A page that hides a button
+  doesn't protect anything.
+- **Send the browser only what the page shows.**
+- **An action finds things out itself** instead of trusting what the form says.
+- **Say what went wrong.** A failed action shows a message in plain words, and keeps what was typed.
+
+## Next steps
+
+In priority order.
+
+| # | Task | State |
+|---|---|---|
+| 1 | [Update the packages, and check what is live](#1-update-the-packages-and-check-what-is-live) | to do |
+| 2 | [Security review and fixes](#2-security-review-and-fixes) | code reviewed 2026-12-24; fixes to do |
+| 3 | [Add CI and lint](#3-add-ci-and-lint) | to do |
+| 4 | [Test against a real MongoDB](#4-test-against-a-real-mongodb) | to do, with task 2 |
+| 5 | [Fix the functionality issues](#5-fix-the-functionality-issues) | to do |
+| 6 | [Do the UAT script once](#6-do-the-uat-script-once) | to do; required before production |
+| 7 | [Clean up](#7-clean-up) | to do |
+
+### 1. Update the packages, and check what is live
+
+- **Next.js** 15.5.27 → 15.5.31, **mongoose** 8.24.5 → 8.24.15, and the other minor and patch versions in `npm outdated`.
+- **`mongodb`** is in `package.json`, but no code uses it directly: Mongoose brings its own. Remove it.
+- **The pins in `overrides`:** check whether each is still needed, and `cross-spawn`, `ws` and `parse5`, which come with other packages.
+- **Set `engines`** in `package.json` to a supported Node.js, which Vercel then uses too.
+- **For the maintainer:** compare the commit that is live in Vercel with `main`, and deploy the update after the UAT script.
+
+### 2. Security review and fixes
+
+The code was reviewed on 2026-12-24. **What was found is with the maintainer, not here.** Once each is fixed, list it in
+[security-review.md](security-review.md) and the release notes.
+
+Work through these areas, one pull request each. Each is done when its tests pass, and fail without the change:
+
+| Area | What the tests must show |
+|---|---|
+| Who may do what | For **every** server action, route and page: a visitor, a renter, the owner and another owner each get exactly what the [specification](specification.md#security) says. Make the list from the code, so a new action without a test fails |
+| Private data | What each page and route sends to the browser, compared with what it shows |
+| Messages | Who gets one, about what, and how many |
+| Input | Types, ids, lengths and ranges for everything that is stored, searched or in an address |
+| Uploads | Who may upload, what, and how much |
+| Browser protections | Security headers, and limits on the keys that the browser sees |
+
+Then finish the parts that aren't code: secrets, settings and decisions, in [security-review.md](security-review.md).
+
+### 3. Add CI and lint
+
+- **CI** on every push and on pull requests to `main`, like the [prostore](https://github.com/jstoops/prostore) project's: lint, `npm run test:coverage`,
+  build and `npm audit`. Add CodeQL.
+- **The build needs a database** for the home page (F-09). Fix that first, or give the job a MongoDB service.
+- **Lint:** install `eslint` and `eslint-config-next`, and use the ESLint command. `next lint` goes away in Next.js 16.
+- **For the maintainer:** a ruleset on `main` that requires these jobs and blocks force pushes and deletion.
+
+### 4. Test against a real MongoDB
+
+- **Database tests** with a local MongoDB (a service in GitHub Actions): call the real actions and pages' queries. Start with who may change what,
+  search, and deleting a property that has messages.
+- **One browser test** with a made-up session: add a property, edit it, find it with search, message it as someone else, delete it.
+- **Never run tests against a hosted database.** Read the address from `TEST_MONGO_URI`, never `MONGO_URI`, and refuse to start if it isn't local.
+
+| Priority | Functionality | Tested now | To add |
+|---|---|---|---|
+| 1 | Who may do what | Each action's check, with a stand-in | The table of task 2, with a real database |
+| 2 | Adding and editing a property | The form and the action apart | Both together, and what's saved |
+| 2 | Messages | The expected path | A deleted property or sender |
+| 3 | Search and pages | The query that is built | The results, and odd input |
+
+### 5. Fix the functionality issues
+
+Found 2026-12-24. "Seen" means it was reproduced in a running copy with a local MongoDB. "Read" means it was found in the code and still needs
+reproducing.
+
+| ID | Problem | How it was found | Fix |
+|---|---|---|---|
+| F-01 | Saving the edit form **erases the contact name**, even when nothing was changed: the field is called `seller_info.name.`, with a dot too many | Seen | Remove the dot in `PropertyEditForm.jsx`. Test the form with the action |
+| F-02 | Adding a property fails when its pictures are more than 1 MB together, as most photos are. The error page shows, and everything typed is lost | Seen with 1.5 MB | Upload from the browser straight to Cloudinary, with a signature from the server. Raising `serverActions.bodySizeLimit` helps only up to Vercel's own limit |
+| F-03 | After a property is deleted, the owner's **Messages page doesn't open** if there was a message about it | Seen | Show "Deleted property", and decide what happens to its messages ([decision 3](#decisions-for-the-maintainer)) |
+| F-04 | Searching for the type "Cabin or Cottage" finds nothing: it's saved as `CabinOrCottage`, and searched as `Cabin Or Cottage`. "Loft" can be searched for, but not chosen for a property | Seen; Loft read | One list of types for the three forms |
+| F-05 | Searching for text with `(`, `[`, `*` or `+` can show the error page. With `&` or `#`, the rest of the text is lost | Seen for `(` and `&` | Escape the text before it's used as a pattern, and use `encodeURIComponent` in the form |
+| F-06 | A property id or page number that isn't valid shows the error page | Seen for `/properties/abc` and `page=0` | 404, and page 1 |
+| F-07 | The form says "up to 4 images", but takes any number | Read | Check it in the form and the action |
+| F-08 | When the database can't be reached, the error is only logged. Each page then waits 10 seconds before it fails | Seen while building | Let `connectDB` throw, and set `serverSelectionTimeoutMS` |
+| F-09 | The site can't be built without the database, because the home page is made then | Seen | Make it for each request, or load the properties in a part of the page that is |
+
+### 6. Do the UAT script once
+
+[uat-script.md](uat-script.md) was written from the code and hasn't been tried. Do it on a QA site (see the
+[runbook](runbook.md#environments)), and correct any step that isn't clear.
+
+### 7. Clean up
+
+- Remove `console.log` from `bookmarkProperty.js`, `messages/page.jsx` and `config/database.js`.
+- `messages/page.jsx` doesn't wait for `connectDB()`. It works only because Mongoose waits by itself.
+- Pages read `params` and `searchParams` without `await`. That works in Next.js 15, and stops working in 16.
+- `_theme_files`, `properties.json` and `properties2.json` aren't used by the site. Keep them elsewhere, or say what they're for.
+- Add `.env.example`, with an exception in `.gitignore`. The settings are in the [runbook](runbook.md#settings).
+- Rename the package: it's `property-pulse-nextjs`, and the repository `next-property`.
+
+## Security review before any release
+
+Review all the code before the next release, and for later ones what changed since. Check it against the latest edition of each:
+
+- [OWASP Top 10](https://owasp.org/www-project-top-ten/)
+- [OWASP API Security Top 10](https://owasp.org/www-project-api-security/)
+- [Next.js: data security](https://nextjs.org/docs/app/guides/data-security), above all what it says about server actions: each is a public address,
+  whichever page uses it
+
+Look hardest at server actions, who can see or change which records, what is sent to the browser, messages and uploads.
+
+**Record the result** in [security-review.md](security-review.md). Critical and high findings block the release. Give each of the others a decision: fix it by
+a date, or accept it and say why. Fix each with a test that fails without the fix.
+
+## Regular maintenance
+
+### Keep the packages up to date
+
+**Monthly, and before each release.** Each run is its own pull request.
+
+- **Security patches:** `npm audit`, and GitHub's Dependabot alerts.
+- **Pinned versions:** `overrides` in `package.json` pins `postcss`, `@babel/runtime` and `js-yaml`. A pin also blocks later fixes, so check each one every
+  time, and remove those no longer needed.
+- **Versions:** `npm outdated`. Take minor and patch updates. Give each new major version its own pull request.
+- **Afterwards:** tests **and the build**, and the UAT steps for the service that the package talks to.
+
+Behind by a major version on 2026-12-24:
+
+| Package | Now → latest | Note |
+|---|---|---|
+| `next` | 15.5 → 16.5 | 15.5 still gets fixes. First `await` all `params` and `searchParams` |
+| `mongoose` | 8 → 9 | Do after task 4, so the queries are tested |
+| `react-share`, `react-spinners`, `@testing-library/jest-dom` | see `npm outdated` | One at a time |
+
+`next-auth` 4 is still npm's `latest`. Version 5 has been a beta for a long time: wait.
+
+### Check the database's indexes
+
+**Every few months, and whenever a change adds a query.** Only `User.email` has one. The queries would use: `Property` by `owner`, by `is_featured` and by
+`createdAt`; and `Message` by `recipient`, `read` and `createdAt`. Search looks for text in the middle of a field, which an ordinary index can't help
+with: with many properties, move to MongoDB's text search. Check with `explain('executionStats')`: `COLLSCAN` means that no index was used.
+
+### Check use of the outside services
+
+**Monthly:** Cloudinary's storage, Mapbox's map loads and Google's geocoding calls, against what is free. See the
+[runbook](runbook.md#check-use-of-the-outside-services).
+
+## Decisions for the maintainer
+
+When one is decided, move the answer to the document it belongs to.
+
+| # | Decision | Suggested | Needed for |
+|---|---|---|---|
+| 1 | Is the site on Vercel QA or production? | QA until the security fixes are in, like prostore | the [runbook](runbook.md#environments) |
+| 2 | Is this a product, or a portfolio project? | If only a portfolio: sample properties, and sign-in only for people you invite | how much of this plan to do |
+| 3 | When a property is deleted, what happens to messages about it? | Keep them, marked "Deleted property" | F-03 |
+| 4 | Keep the two example API routes? Nothing uses them | Remove them | [clean up](#7-clean-up) |
+| 5 | Who checks listings and messages, and how does someone report one? | An email address in the footer | a release |
+| 6 | Are the problem and business requirements in the [specification](specification.md) right? They were worked out from the code | | the specification |
+| 7 | How long are accounts and messages kept, and how does someone get or delete theirs? | | a release |
