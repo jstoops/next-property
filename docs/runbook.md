@@ -58,7 +58,7 @@ and the Geocoding API, with a daily quota.
 3. The [security review](security-review.md) is done, and nothing critical or high is open.
 4. Read "Before deploying" in the [release notes](release-notes.md), if there is one, and do what it says.
 
-**Deploy:** merge to `main`. † Vercel builds and deploys it. The build reads the database, so that must be up.
+**Deploy:** merge to `main`. Vercel builds and deploys it, also after a change of documents alone. Check that it worked: a failed deployment leaves the old version live. The build reads the database, so that must be up.
 
 **After:** in Vercel, the live deployment has the right commit. The home page shows properties, a property's page shows its map, and signing in works. **Log** the release,
 and rename "Unreleased" in the release notes.

@@ -20,6 +20,8 @@ Give the new session access to both repositories, `next-property` and `security-
 
 - These documents were written, from a review of the code. No code has changed since.
 - 124 unit tests pass with 100% coverage, but nothing is tested with a real database. The build works when it can reach one.
+- Vercel deploys every push: a preview for a branch, and the site itself for `main`. **So merging is releasing.** Previews worked on
+  2026-12-24.
 - There is no CI, and lint isn't set up.
 - The main functions were tried in a local copy. Google, Cloudinary and the map weren't.
 - The [UAT script](uat-script.md) has never been done.
@@ -33,7 +35,7 @@ In this order, one pull request each:
 3. **[CI and lint](maintenance-plan.md#3-add-ci-and-lint),** with F-09, so that the build needs no database.
 4. **Private data, messages, input and uploads,** the rest of the security fixes, with F-02 and F-05 to F-07.
 5. **[The other functionality issues](maintenance-plan.md#5-fix-the-functionality-issues):** F-01 first, which is one character, and F-03.
-6. **Deploy to QA** and do the UAT script.
+6. **Do the UAT script** on the version that is live after that.
 
 ## Open questions
 
@@ -41,7 +43,7 @@ For the maintainer. Write the answer in the document it belongs to, and remove t
 
 | # | Question | Suggested | Blocks |
 |---|---|---|---|
-| 1 | Which commit is live in Vercel? |  | step 6, and the release notes |
+| 1 | Is the newest commit of `main` live in Vercel? Check after each merge |  | step 6, and the release notes |
 | 2 | Is the site on Vercel QA or production? The documents say QA | QA, until the security fixes are in | releasing |
 | 3 | Is this a product, or a portfolio project? | If only a portfolio: sample properties, and sign-in only for people you invite | how much of the plan to do |
 | 4 | Keep the two example API routes? Nothing uses them | Remove them | step 4 |
