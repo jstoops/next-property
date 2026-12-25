@@ -56,6 +56,7 @@ In priority order.
 | 5 | [Fix the functionality issues](#5-fix-the-functionality-issues) | to do |
 | 6 | [Do the UAT script once](#6-do-the-uat-script-once) | to do; required before production |
 | 7 | [Clean up](#7-clean-up) | to do |
+| 8 | [Tidy the original implementation plan](#8-tidy-the-original-implementation-plan) | to do; only documents, so it can be done at any time |
 
 ### 1. Update the packages, and check what is live
 
@@ -135,6 +136,40 @@ reproducing.
 - `_theme_files`, `properties.json` and `properties2.json` aren't used by the site. Keep them elsewhere, or say what they're for.
 - Add `.env.example`, with an exception in `.gitignore`. The settings are in the [runbook](runbook.md#settings).
 - Rename the package: it's `property-pulse-nextjs`, and the repository `next-property`.
+
+### 8. Tidy the original implementation plan
+
+[implementation-plan.md](implementation-plan.md) is the maintainer's notes from building the site: 776 lines that mix build steps, code, general Next.js
+lessons and a few reasons. One pull request, in this order, so that no reason is lost when the steps are shortened:
+
+1. **Move the reasons out.** Read all of it for why something was chosen or needed, and use that to add to the other two documents:
+
+   | Section of the notes | What is there | Could add to |
+   |---|---|---|
+   | What is Next.js?, Server vs. Client Components, Server Actions | Fast first load and SEO, secrets kept on the server, less JavaScript in the browser | DD-01 |
+   | API Routes | For use from outside the site, like a mobile app | DD-02 |
+   | What is Next Auth?, Next Auth & Provider Setup | Open source, no passwords, safe defaults, other providers can be added. The Google account is asked for each time | DD-04, FR-10 |
+   | Maps | The map needs a latitude and longitude. Keys are limited to the site's address | DD-06, NFR-08 |
+   | Next Auth & Provider Setup (`AuthProvider`) | A client component of its own, so that the layout stays a server component | a new decision |
+   | Property & User Models, Serialize Lean Documents | `.lean()` for speed, so results are converted before they go to a client component | a new decision |
+   | Protecting Routes, Global Context | Middleware for chosen pages; React's context, with Redux named as the alternative | new decisions |
+   | Custom Not Found & Loading Pages | A label on the spinner for screen readers | NFR-24 |
+
+   - **Only what the notes say.** A general advantage of a tool isn't always why it was chosen: write "from the build notes" with it, and leave
+     "Not recorded" where they give no reason, as for MongoDB (DD-03) and Cloudinary (DD-05).
+   - **Check it against the code first.** The notes are from the start of 2025, and are wrong in places. For example, they say `strictQuery` limits what is
+     *saved*, but it's about the fields in a *query*.
+   - **Requirements say what the site must do,** not how it's built. Keep the IDs, and give new rows the next number.
+2. **Make the steps concise.** Say in a few lines for each section what was built and in which files, and link to the code instead of copying it. Leave out
+   editor shortcuts, snippets, clicks in other sites and general lessons, but keep the reference links. Setup or deployment steps that are still needed go to
+   the [runbook](runbook.md), if they aren't there yet.
+3. **Fix the Markdown.** One `#` title, and `##` headings with a space after the `#`: now none of them show as headings. Real lists with the right numbers,
+   code blocks with a language, `code` for file names and tags, links with a text, and the typing mistakes.
+4. **Say what it is** at the top: a record of how the site was first built, not instructions for today. Link to it from the
+   [architecture](architecture.md), as nothing links to it now.
+
+**Done when** it shows correctly on GitHub, every link works, each reason is in the specification or the decision log, and nothing in it is a secret or
+describes a weakness that isn't fixed.
 
 ## Security review before any release
 
