@@ -1,23 +1,49 @@
 # Session handoff
 
-Practical notes for picking up the work in [maintenance-plan.md](maintenance-plan.md) in a new session. Read the plan first. Releasing, tasks and common problems are in
-[runbook.md](runbook.md).
+Where the work on Property Pulse stopped, what to do next, and how to work on the code. The details of each task are in the
+[maintenance plan](maintenance-plan.md). Releasing, tasks and common problems are in the [runbook](runbook.md).
 
-**What to do next, and the open questions,** are in [next-session.md](next-session.md).
+**At the end of every session,** rewrite the part up to [Workflow](#workflow), and update the rest where it changed: see
+[Before ending a session](#before-ending-a-session).
 
-## Where things stand (2026-12-24)
+**The repository is public.** Never describe a weakness here that isn't fixed. Those are in the maintainer's private
+`security-advisory` repository, in `next-property/findings.md`.
 
-The site has unit tests (#1) and updated packages (#2). The code was reviewed and these documents written. There is no CI and no lint.
+## Start a session
 
-**Start here:** [task 1](maintenance-plan.md#1-update-the-packages-and-check-what-is-live), then the security fixes.
+Give the new session access to both repositories, `next-property` and `security-advisory`, and paste:
 
-**The security findings aren't in this repository.** They're in the maintainer's private security repository.
+> Read `docs/session-handoff.md` and `docs/maintenance-plan.md` in `next-property`, and `README.md` and `next-property/findings.md` in the private
+> `security-advisory` repository. Tell me which open decisions block the first step, then start on it. Make one pull request for
+> each area, and never describe an unfixed weakness in the public repository.
+
+## Where it stopped
+
+Last updated 2026-12-25.
+
+- The site has unit tests (#1) and updated packages (#2). Since then only documents have changed: these were written from a review of the code (#3), the
+  original build notes were added (#4), and tidying those was planned (#5).
+- 124 unit tests pass with 100% coverage, but nothing is tested with a real database. The build works when it can reach one.
+- Vercel deploys every push: a preview for a branch, and the site itself for `main`. **So merging is releasing.** Previews worked on
+  2026-12-24.
+- There is no CI, and lint isn't set up.
+- The main functions were tried in a local copy. Google, Cloudinary and the map weren't.
+- The [UAT script](uat-script.md) has never been done.
+
+## What to do next
+
+1. **[Update the packages](maintenance-plan.md#1-update-the-packages-and-check-what-is-live),** patch versions first. It needs no decisions first.
+2. **Who may do what,** the first area of the [security fixes](maintenance-plan.md#2-security-review-and-fixes), with
+   [database tests](maintenance-plan.md#4-test-against-a-real-mongodb).
+
+What comes after is in the plan's [order of work](maintenance-plan.md#order-of-work).
 
 **Only the maintainer can do these:**
 
-- Compare what is live in Vercel with `main` ([task 1](maintenance-plan.md#1-update-the-packages-and-check-what-is-live)).
-- Go through [the settings](security-review.md#4-settings-outside-the-code).
-- Answer the [decisions](maintenance-plan.md#decisions-for-the-maintainer), first 1 and 2.
+- The "Do now" list at the top of the private findings.
+- Check that the newest commit of `main` is live in Vercel, after each merge.
+- Go through [the settings](security-review.md#4-settings-outside-the-code): Vercel, MongoDB, Google Cloud, Cloudinary, Mapbox and GitHub.
+- Answer the [decisions](maintenance-plan.md#decisions-for-the-maintainer), first 1 and 2, then 3 and 4.
 
 ## Workflow
 
@@ -69,3 +95,11 @@ npm run build             # needs MONGO_URI, and the database running
 - **`convertToSerializeableObject` only handles the first level,** and changes the object it's given.
 - **The home page is made when the site is built,** and again when an action calls `revalidatePath('/', 'layout')`. A change made in the database doesn't show by itself.
 - **`next.config.mjs` only allows pictures from Google and Cloudinary.**
+
+## Before ending a session
+
+- Update the state of each task in the [maintenance plan](maintenance-plan.md#next-steps), and the
+  [release notes](release-notes.md) for what was merged.
+- Update the state of each finding in the private repository.
+- Put new tasks and decisions in the plan, not here.
+- Rewrite the first part of this page: where it stopped, and what to do next.

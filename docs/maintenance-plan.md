@@ -1,7 +1,7 @@
 # Maintenance plan
 
 How Property Pulse is being tested, secured and fixed, and what to do next. What has been done is in the [release notes](release-notes.md), and how
-to release and run the site in the [runbook](runbook.md). For the practical details needed to pick the work up in a new session, see
+to release and run the site in the [runbook](runbook.md). For where the last session stopped and how to pick the work up in a new one, see
 [session-handoff.md](session-handoff.md).
 
 **The repository is public.** Never write passwords, keys, database addresses or account emails here. A weakness that
@@ -45,7 +45,7 @@ Principles behind the fixes:
 
 ## Next steps
 
-In priority order.
+What there is to do, by priority. Parts of some tasks go together: see the [order of work](#order-of-work).
 
 | # | Task | State |
 |---|---|---|
@@ -57,6 +57,18 @@ In priority order.
 | 6 | [Do the UAT script once](#6-do-the-uat-script-once) | to do; required before production |
 | 7 | [Clean up](#7-clean-up) | to do |
 | 8 | [Tidy the original implementation plan](#8-tidy-the-original-implementation-plan) | to do; only documents, so it can be done at any time |
+
+### Order of work
+
+Some tasks go together, so this is the order to do them in, one pull request for each area:
+
+1. **Packages** (task 1): patch versions first.
+2. **Who may do what,** the first area of task 2, with the database tests of task 4.
+3. **CI and lint** (task 3), with F-09, so that the build needs no database.
+4. **Private data, messages, input, uploads and browser protections,** the rest of task 2, with F-02 and F-05 to F-07.
+5. **The other functionality issues** (task 5): F-01 first, which is one character, and F-03.
+6. **The UAT script** (task 6), on the version that is live after that.
+7. **Clean up** (task 7). Task 8 can be done at any time.
 
 ### 1. Update the packages, and check what is live
 
@@ -227,7 +239,7 @@ When one is decided, move the answer to the document it belongs to.
 | 1 | Is the site on Vercel QA or production? | QA until the security fixes are in, like prostore | the [runbook](runbook.md#environments) |
 | 2 | Is this a product, or a portfolio project? | If only a portfolio: sample properties, and sign-in only for people you invite | how much of this plan to do |
 | 3 | When a property is deleted, what happens to messages about it? | Keep them, marked "Deleted property" | F-03 |
-| 4 | Keep the two example API routes? Nothing uses them | Remove them | [clean up](#7-clean-up) |
+| 4 | Keep the two example API routes? Nothing uses them | Remove them | step 4 of the [order of work](#order-of-work), and [clean up](#7-clean-up) |
 | 5 | Who checks listings and messages, and how does someone report one? | An email address in the footer | a release |
 | 6 | Are the problem and business requirements in the [specification](specification.md) right? They were worked out from the code | | the specification |
 | 7 | How long are accounts and messages kept, and how does someone get or delete theirs? | | a release |
