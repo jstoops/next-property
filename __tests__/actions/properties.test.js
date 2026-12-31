@@ -6,7 +6,7 @@ import { revalidatePath } from 'next/cache';
 import addProperty from '@/app/actions/addProperty';
 import updateProperty from '@/app/actions/updateProperty';
 import deleteProperty from '@/app/actions/deleteProperty';
-import { buildForm, sessionUser } from '../fixtures';
+import { buildForm, missingId, propertyId, sessionUser } from '../fixtures';
 
 jest.mock('@/config/database', () => ({
   __esModule: true,
@@ -36,7 +36,7 @@ jest.mock('@/models/Property', () => {
 
   PropertyModel.save = jest.fn();
   PropertyModel.findById = jest.fn();
-  PropertyModel.findByIdAndUpdate = jest.fn();
+  PropertyModel.findOneAndUpdate = jest.fn();
 
   return { __esModule: true, default: PropertyModel };
 });
@@ -71,7 +71,7 @@ describe('property actions', () => {
     Property.save.mockReset();
     Property.save.mockResolvedValue(undefined);
     Property.findById.mockReset();
-    Property.findByIdAndUpdate.mockReset();
+    Property.findOneAndUpdate.mockReset();
   });
 
   describe('addProperty', () => {
@@ -140,46 +140,45 @@ describe('property actions', () => {
   });
 
   describe('updateProperty', () => {
-    it('throws when the session is missing', async () => {
+    it('requires a signed-in user', async () => {
       getSessionUser.mockResolvedValue(null);
 
-      await expect(updateProperty('prop1', buildForm(propertyFields))).rejects.toThrow();
+      await expect(updateProperty(propertyId, buildForm(propertyFields))).rejects.toThrow(
+        'User ID is required'
+      );
+      expect(Property.findOneAndUpdate).not.toHaveBeenCalled();
     });
 
-    it('throws when the property record is missing', async () => {
+    it('refuses anything but an id', async () => {
       getSessionUser.mockResolvedValue(sessionUser);
-      Property.findById.mockResolvedValue(null);
 
-      await expect(updateProperty('missing', buildForm(propertyFields))).rejects.toThrow();
+      await expect(
+        updateProperty({ $ne: null }, buildForm(propertyFields))
+      ).rejects.toThrow('Property Not Found');
+      expect(Property.findOneAndUpdate).not.toHaveBeenCalled();
     });
 
-    it('rejects edits from someone who does not own the property', async () => {
+    it('rejects edits when the user owns no such property', async () => {
       getSessionUser.mockResolvedValue(sessionUser);
-      Property.findById.mockResolvedValue({
-        owner: { toString: () => 'someone-else' },
-      });
+      Property.findOneAndUpdate.mockResolvedValue(null);
 
-      await expect(updateProperty('prop1', buildForm(propertyFields))).rejects.toThrow(
+      await expect(updateProperty(missingId, buildForm(propertyFields))).rejects.toThrow(
         'Current user does not own this property.'
       );
-      expect(Property.findByIdAndUpdate).not.toHaveBeenCalled();
+      expect(revalidatePath).not.toHaveBeenCalled();
     });
 
     it('updates an owned property and redirects to it', async () => {
       getSessionUser.mockResolvedValue(sessionUser);
-      Property.findById.mockResolvedValue({
-        owner: { toString: () => sessionUser.userId },
-      });
-      Property.findByIdAndUpdate.mockResolvedValue({ _id: 'prop1' });
+      Property.findOneAndUpdate.mockResolvedValue({ _id: propertyId });
 
-      await expect(updateProperty('prop1', buildForm(propertyFields))).rejects.toThrow(
-        'NEXT_REDIRECT:/properties/prop1'
+      await expect(updateProperty(propertyId, buildForm(propertyFields))).rejects.toThrow(
+        `NEXT_REDIRECT:/properties/${propertyId}`
       );
 
-      expect(Property.findByIdAndUpdate).toHaveBeenCalledWith(
-        'prop1',
+      expect(Property.findOneAndUpdate).toHaveBeenCalledWith(
+        { _id: propertyId, owner: 'user-1' },
         expect.objectContaining({
-          owner: 'user-1',
           type: 'Condo',
           name: 'Seaside Condo',
           amenities: ['Wifi', 'Pool'],
@@ -196,10 +195,17 @@ describe('property actions', () => {
   });
 
   describe('deleteProperty', () => {
+    it('refuses anything but an id', async () => {
+      getSessionUser.mockResolvedValue(sessionUser);
+
+      await expect(deleteProperty({ $ne: null })).rejects.toThrow('Property Not Found');
+      expect(Property.findById).not.toHaveBeenCalled();
+    });
+
     it('requires a signed-in user', async () => {
       getSessionUser.mockResolvedValue(null);
 
-      await expect(deleteProperty('prop1')).rejects.toThrow('User ID is required');
+      await expect(deleteProperty(propertyId)).rejects.toThrow('User ID is required');
       expect(connectDB).not.toHaveBeenCalled();
     });
 
@@ -207,7 +213,7 @@ describe('property actions', () => {
       getSessionUser.mockResolvedValue(sessionUser);
       Property.findById.mockResolvedValue(null);
 
-      await expect(deleteProperty('missing')).rejects.toThrow('Property Not Found');
+      await expect(deleteProperty(missingId)).rejects.toThrow('Property Not Found');
     });
 
     it('throws when the user does not own the property', async () => {
@@ -216,7 +222,7 @@ describe('property actions', () => {
         owner: { toString: () => 'someone-else' },
       });
 
-      await expect(deleteProperty('prop1')).rejects.toThrow('Unauthorized');
+      await expect(deleteProperty(propertyId)).rejects.toThrow('Unauthorized');
     });
 
     it('removes cloudinary images and the property', async () => {
@@ -232,7 +238,7 @@ describe('property actions', () => {
       Property.findById.mockResolvedValue(property);
       cloudinary.uploader.destroy.mockResolvedValue({});
 
-      await deleteProperty('prop1');
+      await deleteProperty(propertyId);
 
       expect(cloudinary.uploader.destroy).toHaveBeenNthCalledWith(
         1,
@@ -255,7 +261,7 @@ describe('property actions', () => {
       getSessionUser.mockResolvedValue(sessionUser);
       Property.findById.mockResolvedValue(property);
 
-      await deleteProperty('prop1');
+      await deleteProperty(propertyId);
 
       expect(cloudinary.uploader.destroy).not.toHaveBeenCalled();
       expect(property.deleteOne).toHaveBeenCalled();

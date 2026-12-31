@@ -12,6 +12,7 @@ describe('middleware', () => {
     expect(middleware()).toBe('authorized');
     expect(config.matcher).toEqual([
       '/properties/add',
+      '/properties/:id/edit',
       '/profile',
       '/properties/saved',
       '/messages',

@@ -4,7 +4,7 @@ import { getSessionUser } from '@/utils/getSessionUser';
 import { revalidatePath } from 'next/cache';
 import bookmarkProperty from '@/app/actions/bookmarkProperty';
 import checkBookmarkStatus from '@/app/actions/checkBookmarkStatus';
-import { sessionUser } from '../fixtures';
+import { missingId, propertyId, sessionUser } from '../fixtures';
 
 jest.mock('@/config/database', () => ({
   __esModule: true,
@@ -55,8 +55,17 @@ describe('bookmark actions', () => {
     it('requires a user id', async () => {
       getSessionUser.mockResolvedValue(null);
 
-      await expect(bookmarkProperty('prop1')).resolves.toEqual({
+      await expect(bookmarkProperty(propertyId)).resolves.toEqual({
         error: 'User ID is required',
+      });
+      expect(User.findById).not.toHaveBeenCalled();
+    });
+
+    it('refuses anything but an id', async () => {
+      getSessionUser.mockResolvedValue(sessionUser);
+
+      await expect(bookmarkProperty({ $ne: null })).resolves.toEqual({
+        error: 'Property not found',
       });
       expect(User.findById).not.toHaveBeenCalled();
     });
@@ -66,27 +75,27 @@ describe('bookmark actions', () => {
       getSessionUser.mockResolvedValue(sessionUser);
       User.findById.mockResolvedValue(user);
 
-      await expect(bookmarkProperty('prop1')).resolves.toEqual({
+      await expect(bookmarkProperty(propertyId)).resolves.toEqual({
         message: 'Bookmark added successfully',
         isBookmarked: true,
       });
 
-      expect(user.bookmarks.push).toHaveBeenCalledWith('prop1');
+      expect(user.bookmarks.push).toHaveBeenCalledWith(propertyId);
       expect(user.save).toHaveBeenCalled();
       expect(revalidatePath).toHaveBeenCalledWith('/properties/saved', 'page');
     });
 
     it('removes a bookmark that is already saved', async () => {
-      const user = createUser(['prop1']);
+      const user = createUser([propertyId]);
       getSessionUser.mockResolvedValue(sessionUser);
       User.findById.mockResolvedValue(user);
 
-      await expect(bookmarkProperty('prop1')).resolves.toEqual({
+      await expect(bookmarkProperty(propertyId)).resolves.toEqual({
         message: 'Bookmark removed successfully',
         isBookmarked: false,
       });
 
-      expect(user.bookmarks.pull).toHaveBeenCalledWith('prop1');
+      expect(user.bookmarks.pull).toHaveBeenCalledWith(propertyId);
       expect(user.save).toHaveBeenCalled();
     });
 
@@ -94,7 +103,7 @@ describe('bookmark actions', () => {
       getSessionUser.mockResolvedValue(sessionUser);
       User.findById.mockResolvedValue(null);
 
-      await expect(bookmarkProperty('prop1')).rejects.toThrow();
+      await expect(bookmarkProperty(propertyId)).rejects.toThrow();
     });
   });
 
@@ -102,19 +111,28 @@ describe('bookmark actions', () => {
     it('requires a user id', async () => {
       getSessionUser.mockResolvedValue({ user: { id: 'user-1' } });
 
-      await expect(checkBookmarkStatus('prop1')).resolves.toEqual({
+      await expect(checkBookmarkStatus(propertyId)).resolves.toEqual({
         error: 'User ID is required',
       });
     });
 
+    it('refuses anything but an id', async () => {
+      getSessionUser.mockResolvedValue(sessionUser);
+
+      await expect(checkBookmarkStatus({ $ne: null })).resolves.toEqual({
+        error: 'Property not found',
+      });
+      expect(User.findById).not.toHaveBeenCalled();
+    });
+
     it('reports whether the property is in the user bookmarks', async () => {
       getSessionUser.mockResolvedValue(sessionUser);
-      User.findById.mockResolvedValue({ bookmarks: ['prop1', 'prop2'] });
+      User.findById.mockResolvedValue({ bookmarks: [propertyId, '64b000000000000000000003'] });
 
-      await expect(checkBookmarkStatus('prop1')).resolves.toEqual({
+      await expect(checkBookmarkStatus(propertyId)).resolves.toEqual({
         isBookmarked: true,
       });
-      await expect(checkBookmarkStatus('prop9')).resolves.toEqual({
+      await expect(checkBookmarkStatus(missingId)).resolves.toEqual({
         isBookmarked: false,
       });
       expect(User.findById).toHaveBeenCalledWith('user-1');
@@ -124,7 +142,7 @@ describe('bookmark actions', () => {
       getSessionUser.mockResolvedValue(sessionUser);
       User.findById.mockResolvedValue(null);
 
-      await expect(checkBookmarkStatus('prop1')).rejects.toThrow();
+      await expect(checkBookmarkStatus(propertyId)).rejects.toThrow();
     });
   });
 });

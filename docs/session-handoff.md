@@ -25,7 +25,8 @@ Last updated 2026-12-31.
   original build notes were added (#4), and tidying those was planned (#5).
 - In #6: `next-session.md` was merged into this page, and the packages were updated, with Node.js 24.
   The built site was tried in a browser with a local MongoDB: pages, search, saving, messages, editing and deleting work.
-- 124 unit tests pass with 100% coverage, but nothing is tested with a real database. The build works when it can reach one.
+- **Who may do what** is fixed and tested with a real database, in #7.
+- 135 unit tests pass with 100% coverage, and 108 database tests. The build works when it can reach a database.
 - Vercel deploys every push: a preview for a branch, and the site itself for `main`. **So merging is releasing.** Previews worked on
   2026-12-24.
 - There is no CI, and lint isn't set up.
@@ -34,10 +35,10 @@ Last updated 2026-12-31.
 
 ## What to do next
 
-1. **Merge the package updates** (#6), if that isn't done, and check the site after it deploys: signing in, adding a property with a small picture, and the map.
-2. **Who may do what,** the first area of the [security fixes](maintenance-plan.md#2-security-review-and-fixes), with
-   [database tests](maintenance-plan.md#4-test-against-a-real-mongodb).
-3. **[Mongoose 9](maintenance-plan.md#1-update-the-packages-and-check-what-is-live),** which those tests make safe to do.
+1. **Merge "who may do what"** (#7), if that isn't done, and check the site after it deploys: signing in, adding a property with a small picture, editing it, and the map. Then set the
+   findings to Deployed in the private repository, and list them in the [security review](security-review.md#1-the-code).
+2. **[Mongoose 9](maintenance-plan.md#1-update-the-packages-and-check-what-is-live),** which the database tests make safer to do.
+3. **[CI and lint](maintenance-plan.md#3-add-ci-and-lint),** with a MongoDB for the database tests.
 
 What comes after is in the plan's [order of work](maintenance-plan.md#order-of-work).
 
@@ -71,6 +72,7 @@ npm run dev               # port 3000; needs .env with a MongoDB
 npm test                  # all unit tests
 npm test -- messages      # files whose name has "messages"
 npm run test:coverage     # fails under 100%
+npm run test:db           # needs TEST_MONGO_URI, e.g. mongodb://127.0.0.1:27017
 npm run build             # needs MONGO_URI, and the database running
 ```
 
@@ -89,13 +91,18 @@ npm run build             # needs MONGO_URI, and the database running
 - **Everything outside is replaced,** in `jest.mocks.js` and in each file: Mongoose's models, NextAuth, `next/navigation`, `next/cache`, Cloudinary and the map. A test shows that a
   query was *asked for*, not that it works.
 - `jest.env.js` sets made-up settings.
+- **The database tests are apart,** in `__tests__/db/*.db.js` with `jest.db.config.js`. They use the real actions, pages and models. Only the session cookie, `next/*`,
+  Cloudinary and two browser components are replaced. They only accept a MongoDB on the same computer, and make and drop a database of their own. To start one with
+  Docker: `docker run --rm -p 27017:27017 mongo`.
+- **A new action, page or route needs a rule** in `who-may-do-what.db.js`, or that test fails.
 - **Every new line needs a test,** or `test:coverage` fails.
 
 ## Gotchas
 
-- **Every function exported from a `'use server'` file is a public address.** Its arguments can be anything, not only what the page sends. Check their type first.
+- **Every function exported from a `'use server'` file is a public address.** Its arguments can be anything, not only what the page sends. Check their type first: `isId` for an id.
+- **A page that needs someone signed in** calls `requireSessionUser`, and is in the list in `middleware.js`.
 - **`redirect()` works by throwing.** Don't put it inside a `try`.
-- **`findByIdAndUpdate` doesn't check the model's rules** unless `runValidators` is set.
+- **`findOneAndUpdate` doesn't check the model's rules** unless `runValidators` is set.
 - **A linked record can be gone.** `populate` then gives `null`, as with a message about a deleted property.
 - **`convertToSerializeableObject` only handles the first level,** and changes the object it's given.
 - **The home page is made when the site is built,** and again when an action calls `revalidatePath('/', 'layout')`. A change made in the database doesn't show by itself.

@@ -3,6 +3,7 @@
 import connectDB from '@/config/database';
 import User from '@/models/User';
 import { getSessionUser } from '@/utils/getSessionUser';
+import { isId } from '@/utils/isId';
 import { revalidatePath } from 'next/cache';
 
 async function bookmarkProperty(propertyId) {
@@ -12,6 +13,10 @@ async function bookmarkProperty(propertyId) {
 
   if (!sessionUser || !sessionUser.userId) {
     return { error: 'User ID is required' };
+  }
+
+  if (!isId(propertyId)) {
+    return { error: 'Property not found' };
   }
 
   const { userId } = sessionUser;

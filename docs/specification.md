@@ -48,7 +48,7 @@ The site doesn't do these today:
 
 - **IDs** are `BR` for business, `FR` for functional and `NFR` for non-functional. An ID never changes and is never used again. For a requirement
   that's dropped, keep the row and say so.
-- **Tested by** names a test to search for in that file. All of these are unit tests with stand-ins for the database and the outside services.
+- **Tested by** names a test to search for in that file. All but [who may do what] are unit tests with stand-ins for the database and the outside services.
   "UAT" is a step in the [UAT script](uat-script.md), which hasn't been done yet.
 - **Gap** points to the problem in the [maintenance plan](maintenance-plan.md#5-fix-the-functionality-issues) (`F-..`), where the site doesn't meet
   the requirement.
@@ -85,7 +85,7 @@ The site doesn't do these today:
 | ID | Requirement | For | Tested by | Gap |
 |---|---|---|---|---|
 | FR-10 | People sign in with Google. The first time makes an account | BR-02 | [sign-in]: “creates a user with a truncated username on first sign in”<br>[sign-in]: “does not create a user who already exists”<br>UAT 7 | |
-| FR-11 | Adding a property, the profile, saved properties and messages ask a visitor to sign in | BR-02 | [middleware]: “protects the signed-in routes with NextAuth”<br>UAT 7 | |
+| FR-11 | Adding or editing a property, the profile, saved properties and messages ask a visitor to sign in | BR-02 | [middleware]: “protects the signed-in routes with NextAuth”<br>[account]: “sends a visitor of %s to sign in, and back”<br>UAT 7 | |
 | FR-20 | A signed-in person can save a property, remove it again, and see all they saved | BR-01 | [bookmarks]: “adds a bookmark that is not already saved”<br>[bookmarks]: “removes a bookmark that is already saved”<br>[account]: “lists saved properties and the empty state”<br>UAT 14 | |
 
 ### Messages
@@ -103,7 +103,7 @@ The site doesn't do these today:
 |---|---|---|---|---|
 | FR-40 | A signed-in person can list a property with up to 4 pictures | BR-04 | [property actions]: “uploads images, saves the listing, and redirects to it”<br>UAT 8, 9 | F-02, F-07 |
 | FR-41 | The profile shows the person's own properties | BR-04 | [account]: “shows the signed-in profile and that user\'s listings”<br>UAT 11 | |
-| FR-42 | An owner can change every detail of their own property but the pictures. What they don't change stays the same | BR-04 | [property actions]: “updates an owned property and redirects to it”<br>UAT 12 | F-01 |
+| FR-42 | An owner can change every detail of their own property but the pictures. What they don't change stays the same | BR-04 | [property actions]: “updates an owned property and redirects to it”<br>[account]: “does not open the edit form for someone else”<br>UAT 12 | F-01 |
 | FR-43 | An owner can delete their property, with its pictures, after confirming | BR-04 | [property actions]: “removes cloudinary images and the property”<br>[profile]: “does nothing when deletion is cancelled”<br>UAT 18 | F-03 |
 
 ## Non-functional requirements
@@ -111,7 +111,8 @@ The site doesn't do these today:
 ### Security
 
 What the site **must** do. Whether each is met isn't stated here, whichever it is: that's for the [security review](security-review.md), which isn't
-finished. The tests for them are [task 2 of the plan](maintenance-plan.md#2-security-review-and-fixes).
+finished. The tests for them are [task 2 of the plan](maintenance-plan.md#2-security-review-and-fixes), and those for NFR-01 and
+NFR-02 are in [who may do what].
 
 | ID | Requirement | For |
 |---|---|---|
@@ -179,4 +180,5 @@ page as each one closes.
 [property actions]: ../__tests__/actions/properties.test.js
 [share]: ../__tests__/components/ShareButtons.test.jsx
 [sign-in]: ../__tests__/utils/authOptions.test.js
+[who may do what]: ../__tests__/db/who-may-do-what.db.js
 [static]: ../__tests__/components/static-ui.test.jsx

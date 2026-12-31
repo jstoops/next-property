@@ -1,3 +1,8 @@
+// Ids as the database makes them: actions refuse anything else
+export const propertyId = '64b000000000000000000001';
+export const messageId = '64b000000000000000000002';
+export const missingId = '64b0000000000000000000ff';
+
 export const sessionUser = {
   user: {
     id: 'user-1',

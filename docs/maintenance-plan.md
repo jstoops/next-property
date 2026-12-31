@@ -9,21 +9,22 @@ isn't fixed yet goes in the maintainer's private security repository, never here
 
 ## Where things stand
 
-Checked 2026-12-31, after the package updates, with Node.js 24.
+Checked 2026-12-31, after the first security fixes, with Node.js 24.
 
 | Check | Result |
 |---|---|
-| Unit tests (`npm run test:coverage`) | 124 pass |
+| Unit tests (`npm run test:coverage`) | 135 pass |
 | Coverage | 100% of statements, branches, functions and lines, which is also the minimum |
 | Lint (`npm run lint`) | not set up: ESLint isn't installed |
 | Build (`npm run build`) | works, but only with a database it can reach |
 | Packages (`npm audit`) | not clean: Mongoose 9 is needed ([task 1](#1-update-the-packages-and-check-what-is-live)). The rest comes with Jest, and isn't on the site |
 | CI | none |
-| Browser and real-database tests | none |
+| Database tests (`npm run test:db`) | 108 pass: [who may do what](#4-test-against-a-real-mongodb). Not search, or what is saved |
+| Browser tests | none |
 
 **100% coverage doesn't mean that it works.** It means that every line ran in a test. MongoDB, NextAuth and Next.js are replaced by stand-ins, and
 forms are tested apart from the actions that read them. All the problems [below](#5-fix-the-functionality-issues) are in code with 100% coverage. What's
-missing is tests with a real database, and of the page and its action together.
+missing is more tests with a real database, and of the page and its action together.
 
 ## Approach
 
@@ -50,9 +51,9 @@ What there is to do, by priority. Parts of some tasks go together: see the [orde
 | # | Task | State |
 |---|---|---|
 | 1 | [Update the packages, and check what is live](#1-update-the-packages-and-check-what-is-live) | updated 2026-12-31; Mongoose 9 and the check in Vercel to do |
-| 2 | [Security review and fixes](#2-security-review-and-fixes) | code reviewed 2026-12-24; fixes to do |
+| 2 | [Security review and fixes](#2-security-review-and-fixes) | code reviewed 2026-12-24; who may do what fixed 2026-12-31; the other areas to do |
 | 3 | [Add CI and lint](#3-add-ci-and-lint) | to do |
-| 4 | [Test against a real MongoDB](#4-test-against-a-real-mongodb) | to do, with task 2 |
+| 4 | [Test against a real MongoDB](#4-test-against-a-real-mongodb) | who may do what done 2026-12-31; the rest to do |
 | 5 | [Fix the functionality issues](#5-fix-the-functionality-issues) | to do |
 | 6 | [Do the UAT script once](#6-do-the-uat-script-once) | to do; required before production |
 | 7 | [Clean up](#7-clean-up) | to do |
@@ -63,7 +64,7 @@ What there is to do, by priority. Parts of some tasks go together: see the [orde
 Some tasks go together, so this is the order to do them in, one pull request for each area:
 
 1. **Packages** (task 1): done, but for Mongoose 9.
-2. **Who may do what,** the first area of task 2, with the database tests of task 4. Then Mongoose 9.
+2. **Who may do what,** the first area of task 2, with the database tests of task 4: done. Then Mongoose 9.
 3. **CI and lint** (task 3), with F-09, so that the build needs no database.
 4. **Private data, messages, input, uploads and browser protections,** the rest of task 2, with F-02 and F-05 to F-07.
 5. **The other functionality issues** (task 5): F-01 first, which is one character, and F-03.
@@ -90,7 +91,7 @@ Work through these areas, one pull request each. Each is done when its tests pas
 
 | Area | What the tests must show |
 |---|---|
-| Who may do what | For **every** server action, route and page: a visitor, a renter, the owner and another owner each get exactly what the [specification](specification.md#security) says. Make the list from the code, so a new action without a test fails |
+| Who may do what | For **every** server action, route and page: a visitor, a renter, the owner and another owner each get exactly what the [specification](specification.md#security) says. Make the list from the code, so a new action without a test fails. **Done 2026-12-31:** `__tests__/db/who-may-do-what.db.js` |
 | Private data | What each page and route sends to the browser, compared with what it shows |
 | Messages | Who gets one, about what, and how many |
 | Input | Types, ids, lengths and ranges for everything that is stored, searched or in an address |
@@ -109,14 +110,14 @@ Then finish the parts that aren't code: secrets, settings and decisions, in [sec
 
 ### 4. Test against a real MongoDB
 
-- **Database tests** with a local MongoDB (a service in GitHub Actions): call the real actions and pages' queries. Start with who may change what,
+- **Database tests** with a local MongoDB (a service in GitHub Actions, [task 3](#3-add-ci-and-lint)): call the real actions and pages' queries. Start with who may change what,
   search, and deleting a property that has messages.
 - **One browser test** with a made-up session: add a property, edit it, find it with search, message it as someone else, delete it.
-- **Never run tests against a hosted database.** Read the address from `TEST_MONGO_URI`, never `MONGO_URI`, and refuse to start if it isn't local.
+- **Never run tests against a hosted database.** Read the address from `TEST_MONGO_URI`, never `MONGO_URI`, and refuse to start if it isn't local: `jest.db.env.js` does this.
 
 | Priority | Functionality | Tested now | To add |
 |---|---|---|---|
-| 1 | Who may do what | Each action's check, with a stand-in | The table of task 2, with a real database |
+| 1 | Who may do what | The table of task 2, with a real database | |
 | 2 | Adding and editing a property | The form and the action apart | Both together, and what's saved |
 | 2 | Messages | The expected path | A deleted property or sender |
 | 3 | Search and pages | The query that is built | The results, and odd input |

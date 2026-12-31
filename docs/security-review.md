@@ -17,7 +17,7 @@ isn't fixed yet goes in the maintainer's private security repository, never here
 
 | Part | Status |
 |---|---|
-| [1. The code](#1-the-code) | read 2026-12-24; findings given to the maintainer privately; fixes to do |
+| [1. The code](#1-the-code) | read 2026-12-24; findings given to the maintainer privately; fixes in progress |
 | [2. Packages and versions](#2-packages-and-versions) | checked 2026-12-24; updates to do |
 | [3. Secrets](#3-secrets) | history searched 2026-12-24: none found |
 | [4. Settings outside the code](#4-settings-outside-the-code) | to do: jstoops |

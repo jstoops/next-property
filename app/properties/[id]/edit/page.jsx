@@ -1,17 +1,27 @@
 import PropertyEditForm from '@/components/PropertyEditForm';
-import connectDB from '@/config/database';
 import Property from '@/models/Property';
 import { convertToSerializeableObject } from '@/utils/convertToObject';
+import { isId } from '@/utils/isId';
+import { requireSessionUser } from '@/utils/requireSessionUser';
 
 const PropertyEditPage = async ({ params }) => {
-  await connectDB();
+  const { id } = await params;
+  const { userId } = await requireSessionUser(`/properties/${id}/edit`);
 
-  const propertyDoc = await Property.findById(params.id).lean();
+  const propertyDoc = isId(id) ? await Property.findById(id).lean() : null;
 
   if (!propertyDoc) {
     return (
       <h1 className='text-center text-2xl font-bold mt-10'>
         Property Not Found
+      </h1>
+    );
+  }
+
+  if (propertyDoc.owner.toString() !== userId) {
+    return (
+      <h1 className='text-center text-2xl font-bold mt-10'>
+        You can only edit your own properties
       </h1>
     );
   }

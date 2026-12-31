@@ -1,17 +1,11 @@
-import connectDB from '@/config/database';
 import Message from '@/models/Message';
 import MessageCard from '@/components/MessageCard';
 import '@/models/Property';
 import { convertToSerializeableObject } from '@/utils/convertToObject';
-import { getSessionUser } from '@/utils/getSessionUser';
+import { requireSessionUser } from '@/utils/requireSessionUser';
 
 const MessagesPage = async () => {
-  connectDB();
-
-  const sessionUser = await getSessionUser();
-
-  const { userId } = sessionUser;
-  console.log(userId);
+  const { userId } = await requireSessionUser('/messages');
 
   const readMessages = await Message.find({ recipient: userId, read: true })
     .sort({ createdAt: -1 }) // Sort read messages in asc order
