@@ -34,7 +34,7 @@ What the review covered, and what each fix must prove, is the table in [task 2 o
 
 ### 2. Packages and versions
 
-`npm audit` isn't clean on 2026-12-24. The updates are [task 1 of the plan](maintenance-plan.md#1-update-the-packages-and-check-what-is-live). Fixed before this review: the
+`npm audit` isn't clean on 2026-12-31, after the updates of that day. What's left is in [task 1 of the plan](maintenance-plan.md#1-update-the-packages-and-check-what-is-live). Fixed before this review: the
 advisories open on 2026-10-07 ([#2](https://github.com/jstoops/next-property/pull/2)).
 
 ### 3. Secrets

@@ -243,3 +243,4 @@ guessed here.
 | DD-06 | Original | Mapbox for the map, and Google to find the address on it | Not recorded | Two keys, both visible in the browser. An address is looked up each time a page is viewed | In use |
 | DD-07 | 2026-10-07 | Tests must cover 100% of the code | To keep coverage from slipping ([#1](https://github.com/jstoops/next-property/pull/1)) | New code needs tests to pass. It isn't proof that it works: see the [plan](maintenance-plan.md#where-things-stand) | In use |
 | DD-08 | 2026-10-07 | `overrides` pins packages that others use | To fix known weaknesses ([#2](https://github.com/jstoops/next-property/pull/2)) | A pin also blocks later fixes, so check them monthly | In use |
+| DD-09 | 2026-12-31 | Node.js 24, set in `engines` | It has long-term support until April 2028, and version 22 only until April 2027 | Vercel builds and runs the site with it. Use it for development too | In use |

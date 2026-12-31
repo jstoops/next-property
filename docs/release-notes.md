@@ -8,10 +8,16 @@ production, rename "Unreleased" to its version, date and commit, and start a new
 
 ## Unreleased
 
-Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2](https://github.com/jstoops/next-property/pull/2).
+Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2](https://github.com/jstoops/next-property/pull/2). After that: [#6](https://github.com/jstoops/next-property/pull/6).
+
+### Before deploying
+
+- **Node.js 24:** Vercel should switch to it by itself, from `engines` in `package.json`. Check in the deployment that it did. ([#6](https://github.com/jstoops/next-property/pull/6))
 
 ### Security
 
+- **Packages:** all minor and patch updates, including Next.js 15.5.27 → 15.5.31, Mongoose 8.24.5 → 8.24.15 and the MongoDB driver 6.20 → 6.22. The pins for
+  `@babel/runtime` and `js-yaml` are gone, as they were holding back fixes. ([#6](https://github.com/jstoops/next-property/pull/6))
 - **Packages:** the `npm audit` findings of that day fixed, including Next.js 15.1.4 → 15.5.27, NextAuth 4.24.11 → 4.24.15 and Mongoose 8.9.4 → 8.24.5.
   `overrides` pins nested packages. ([#2](https://github.com/jstoops/next-property/pull/2))
 
@@ -28,6 +34,7 @@ Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2
 
 ### Changed
 
+- **Node.js 24** is the version to use, set in `package.json`. ([#6](https://github.com/jstoops/next-property/pull/6))
 - **Tailwind CSS 4, Jest 30, react-map-gl 8** and other new major versions. ([#2](https://github.com/jstoops/next-property/pull/2))
 
 ## First version
