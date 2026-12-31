@@ -8,7 +8,7 @@ production, rename "Unreleased" to its version, date and commit, and start a new
 
 ## Unreleased
 
-Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2](https://github.com/jstoops/next-property/pull/2). After that: [#6](https://github.com/jstoops/next-property/pull/6).
+Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2](https://github.com/jstoops/next-property/pull/2). After that: [#6](https://github.com/jstoops/next-property/pull/6) and [#7](https://github.com/jstoops/next-property/pull/7).
 
 ### Before deploying
 
@@ -16,6 +16,8 @@ Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2
 
 ### Security
 
+- **Who may do what:** every action and every page that needs someone signed in checks for itself who is asking and what is theirs. Actions only take ids
+  as text, and a property is changed only together with the check of its owner. ([#7](https://github.com/jstoops/next-property/pull/7))
 - **Packages:** all minor and patch updates, including Next.js 15.5.27 → 15.5.31, Mongoose 8.24.5 → 8.24.15 and the MongoDB driver 6.20 → 6.22. The pins for
   `@babel/runtime` and `js-yaml` are gone, as they were holding back fixes. ([#6](https://github.com/jstoops/next-property/pull/6))
 - **Packages:** the `npm audit` findings of that day fixed, including Next.js 15.1.4 → 15.5.27, NextAuth 4.24.11 → 4.24.15 and Mongoose 8.9.4 → 8.24.5.
@@ -23,6 +25,7 @@ Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2
 
 ### Added
 
+- **Database tests** of who may do what, for every action, page and route: `npm run test:db`. ([#7](https://github.com/jstoops/next-property/pull/7))
 - **Unit tests** for the pages, components, actions, API routes and models, with a minimum coverage of 100%.
   ([#1](https://github.com/jstoops/next-property/pull/1))
 
@@ -34,6 +37,8 @@ Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2
 
 ### Changed
 
+- **The edit page** asks visitors to sign in, and only opens for the property's owner. ([#7](https://github.com/jstoops/next-property/pull/7))
+- **After signing in,** people return to the page they asked for. ([#7](https://github.com/jstoops/next-property/pull/7))
 - **Node.js 24** is the version to use, set in `package.json`. ([#6](https://github.com/jstoops/next-property/pull/6))
 - **Tailwind CSS 4, Jest 30, react-map-gl 8** and other new major versions. ([#2](https://github.com/jstoops/next-property/pull/2))
 
