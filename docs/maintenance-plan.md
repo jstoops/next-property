@@ -76,7 +76,7 @@ Some tasks go together, so this is the order to do them in, one pull request for
 Done 2026-12-31: every package is on its newest minor or patch version, `mongodb` is no longer installed directly, `engines` asks for Node.js 24, and the
 pins for `@babel/runtime` and `js-yaml` are gone because they were holding back fixes. Tested with a real build and a local MongoDB.
 
-Mongoose 9 followed on the same day, after the database tests of task 4. They gave the same results on both versions. The `mongodb` pin is gone.
+Mongoose 9 followed on the same day ([#10](https://github.com/jstoops/next-property/pull/10)), after the database tests of task 4. They gave the same results on both versions. The `mongodb` pin is gone.
 
 Still to do:
 

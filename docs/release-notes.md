@@ -8,7 +8,7 @@ production, rename "Unreleased" to its version, date and commit, and start a new
 
 ## Unreleased
 
-Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2](https://github.com/jstoops/next-property/pull/2). After that: [#6](https://github.com/jstoops/next-property/pull/6), [#7](https://github.com/jstoops/next-property/pull/7), [#8](https://github.com/jstoops/next-property/pull/8) and [#9](https://github.com/jstoops/next-property/pull/9).
+Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2](https://github.com/jstoops/next-property/pull/2). After that: [#6](https://github.com/jstoops/next-property/pull/6), [#7](https://github.com/jstoops/next-property/pull/7), [#8](https://github.com/jstoops/next-property/pull/8), [#9](https://github.com/jstoops/next-property/pull/9) and [#10](https://github.com/jstoops/next-property/pull/10).
 
 ### Before deploying
 
@@ -17,6 +17,7 @@ Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2
 
 ### Security
 
+- **Mongoose 8 → 9,** with the MongoDB driver 6.22 → 7.10. `npm audit` is now clean for the live site. ([#10](https://github.com/jstoops/next-property/pull/10))
 - **Who may do what:** every action and every page that needs someone signed in checks for itself who is asking and what is theirs. Actions only take ids
   as text, and a property is changed only together with the check of its owner. ([#7](https://github.com/jstoops/next-property/pull/7))
 - **Packages:** all minor and patch updates, including Next.js 15.5.27 → 15.5.31, Mongoose 8.24.5 → 8.24.15 and the MongoDB driver 6.20 → 6.22. The pins for
@@ -26,6 +27,7 @@ Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2
 
 ### Added
 
+- **More database tests:** what is saved, search, lists, messages and accounts. ([#10](https://github.com/jstoops/next-property/pull/10))
 - **Database tests** of who may do what, for every action, page and route: `npm run test:db`. ([#7](https://github.com/jstoops/next-property/pull/7))
 - **Unit tests** for the pages, components, actions, API routes and models, with a minimum coverage of 100%.
   ([#1](https://github.com/jstoops/next-property/pull/1))

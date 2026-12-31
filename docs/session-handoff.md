@@ -29,7 +29,7 @@ Last updated 2026-12-31.
 - **Signing in from the phone menu** is fixed in #8.
 - **On the live site, the maintainer tried** signing in, adding a property with a photo and editing it on 2026-12-31: they work. The map didn't: Mapbox now finds
   the address too, instead of Google (#9). The maintainer checked that on the live site: it works.
-- **Mongoose 9** and more database tests are on the branch `claude/cool-allen-27t69w`, not merged yet. `npm audit` is then clean for the live site.
+- **Mongoose 9** and more database tests are in #10. `npm audit` is then clean for the live site.
 - 151 unit tests pass with 100% coverage, and 121 database tests. The build works when it can reach a database.
 - Vercel deploys every push: a preview for a branch, and the site itself for `main`. **So merging is releasing.** Previews worked on
   2026-12-24.
@@ -38,7 +38,7 @@ Last updated 2026-12-31.
 
 ## What to do next
 
-1. **Merge Mongoose 9,** and check the site after it deploys: properties, search, signing in, messages, and adding and editing a property.
+1. **Merge Mongoose 9** (#10), if that isn't done, and check the site after it deploys: properties, search, signing in, messages, and adding and editing a property.
 2. **[CI and lint](maintenance-plan.md#3-add-ci-and-lint),** with a MongoDB for the database tests, and F-09.
 3. **[Private data](maintenance-plan.md#2-security-review-and-fixes),** the next area of the security fixes. Answer [decision 4](maintenance-plan.md#decisions-for-the-maintainer) first.
 
