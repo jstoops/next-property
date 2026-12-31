@@ -23,7 +23,7 @@ Last updated 2026-12-31.
 
 - The site has unit tests (#1) and updated packages (#2). Since then only documents have changed: these were written from a review of the code (#3), the
   original build notes were added (#4), and tidying those was planned (#5).
-- On the branch `claude/cool-allen-27t69w`, not merged yet: `next-session.md` was merged into this page, and the packages were updated, with Node.js 24.
+- In #6: `next-session.md` was merged into this page, and the packages were updated, with Node.js 24.
   The built site was tried in a browser with a local MongoDB: pages, search, saving, messages, editing and deleting work.
 - 124 unit tests pass with 100% coverage, but nothing is tested with a real database. The build works when it can reach one.
 - Vercel deploys every push: a preview for a branch, and the site itself for `main`. **So merging is releasing.** Previews worked on
@@ -34,7 +34,7 @@ Last updated 2026-12-31.
 
 ## What to do next
 
-1. **Merge the package updates,** and add them to the [release notes](release-notes.md) with the pull request's number.
+1. **Merge the package updates** (#6), if that isn't done, and check the site after it deploys: signing in, adding a property with a small picture, and the map.
 2. **Who may do what,** the first area of the [security fixes](maintenance-plan.md#2-security-review-and-fixes), with
    [database tests](maintenance-plan.md#4-test-against-a-real-mongodb).
 3. **[Mongoose 9](maintenance-plan.md#1-update-the-packages-and-check-what-is-live),** which those tests make safe to do.
