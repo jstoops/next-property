@@ -3,6 +3,7 @@
 import connectDB from '@/config/database';
 import Message from '@/models/Message';
 import { getSessionUser } from '@/utils/getSessionUser';
+import { isId } from '@/utils/isId';
 import { revalidatePath } from 'next/cache';
 
 async function deleteMessage(messageId) {
@@ -15,6 +16,8 @@ async function deleteMessage(messageId) {
   }
 
   const { userId } = sessionUser;
+
+  if (!isId(messageId)) throw new Error('Message Not Found');
 
   const message = await Message.findById(messageId);
 

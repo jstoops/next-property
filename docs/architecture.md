@@ -222,8 +222,8 @@ flowchart TB
   fn --> db & cloudinary & google
 ```
 
-The home page and Add Property are made when the site is **built**, so building needs the database. After a property is added, changed or
-deleted, `revalidatePath` makes them again.
+The home page is made when the site is **built**, so building needs the database. After a property is added, changed or
+deleted, `revalidatePath` makes it again.
 
 ## Design decision log
 
@@ -237,10 +237,13 @@ guessed here.
 |---|---|---|---|---|---|
 | DD-01 | Original | Next.js with server components and server actions | Not recorded | One app to build and host. Every action is a public address | In use |
 | DD-02 | Original | Two API routes for properties, besides the pages | As examples, "if reused by multiple apps" (commit `b1d19be`) | Nothing uses them | To be decided ([decision 4](maintenance-plan.md#decisions-for-the-maintainer)) |
-| DD-03 | Original | MongoDB with Mongoose | Not recorded | Rules for the data are in `models/`. They're checked when saving, but not by `findByIdAndUpdate` | In use |
+| DD-03 | Original | MongoDB with Mongoose | Not recorded | Rules for the data are in `models/`. They're checked when saving, but not by `findOneAndUpdate` | In use |
 | DD-04 | Original | Google is the only way to sign in, with NextAuth 4 | Not recorded | No passwords on the site. No account without Google | In use |
 | DD-05 | Original | Pictures are kept by Cloudinary, in the folder `propertypulse` | Not recorded | Its host must be allowed in `next.config.mjs` | In use |
 | DD-06 | Original | Mapbox for the map, and Google to find the address on it | Not recorded | Two keys, both visible in the browser. An address is looked up each time a page is viewed | In use |
 | DD-07 | 2026-10-07 | Tests must cover 100% of the code | To keep coverage from slipping ([#1](https://github.com/jstoops/next-property/pull/1)) | New code needs tests to pass. It isn't proof that it works: see the [plan](maintenance-plan.md#where-things-stand) | In use |
 | DD-08 | 2026-10-07 | `overrides` pins packages that others use | To fix known weaknesses ([#2](https://github.com/jstoops/next-property/pull/2)) | A pin also blocks later fixes, so check them monthly | In use |
 | DD-09 | 2026-12-31 | Node.js 24, set in `engines` | It has long-term support until April 2028, and version 22 only until April 2027 | Vercel builds and runs the site with it. Use it for development too | In use |
+| DD-10 | 2026-12-31 | Each page that needs someone signed in checks it itself, besides the middleware | The middleware is one list that is easy to forget, and knows only that someone is signed in, not who | `requireSessionUser` in the page. Add Property is made for each request, no longer when the site is built | In use |
+| DD-11 | 2026-12-31 | The owner is part of the query that changes a property | So that the check and the change are one step | Someone else's property and one that doesn't exist give the same answer | In use |
+| DD-12 | 2026-12-31 | Database tests are apart from the unit tests, and only run against a MongoDB on the same computer | They need a database, and must never touch a hosted one | `npm run test:db` with `TEST_MONGO_URI` | In use |

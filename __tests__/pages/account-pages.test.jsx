@@ -9,7 +9,13 @@ import ProfilePage from '@/app/profile/page';
 import MessagesPage from '@/app/messages/page';
 import AddPropertyPage from '@/app/properties/add/page';
 import PropertyEditPage from '@/app/properties/[id]/edit/page';
-import { objectId, sampleProperty, sessionUser } from '../fixtures';
+import {
+  missingId,
+  objectId,
+  propertyId,
+  sampleProperty,
+  sessionUser,
+} from '../fixtures';
 
 jest.mock('@/config/database', () => ({
   __esModule: true,
@@ -127,10 +133,22 @@ describe('account pages', () => {
     expect(src).toBeTruthy();
   });
 
-  it('requires a user id on the profile page', async () => {
-    getSessionUser.mockResolvedValue({ user: {}, userId: '' });
+  it.each([
+    ['/profile', () => ProfilePage()],
+    ['/messages', () => MessagesPage()],
+    ['/properties/saved', () => SavedPropertiesPage()],
+    ['/properties/add', () => AddPropertyPage()],
+    [
+      `/properties/${propertyId}/edit`,
+      () => PropertyEditPage({ params: { id: propertyId } }),
+    ],
+  ])('sends a visitor of %s to sign in, and back', async (page, open) => {
+    getSessionUser.mockResolvedValue(null);
 
-    await expect(ProfilePage()).rejects.toThrow('User ID is required');
+    await expect(open()).rejects.toThrow(
+      `NEXT_REDIRECT:/api/auth/signin?callbackUrl=${encodeURIComponent(page)}`
+    );
+    expect(connectDB).toHaveBeenCalled();
   });
 
   it('puts unread messages ahead of read messages', async () => {
@@ -174,8 +192,8 @@ describe('account pages', () => {
     expect(screen.getByText('You have no messages')).toBeInTheDocument();
   });
 
-  it('renders the add-property form', () => {
-    render(<AddPropertyPage />);
+  it('renders the add-property form', async () => {
+    render(await AddPropertyPage());
 
     expect(screen.getByRole('heading', { name: 'Add Property' })).toBeInTheDocument();
     expect(screen.getByLabelText('Property Type')).toBeInTheDocument();
@@ -189,11 +207,12 @@ describe('account pages', () => {
     Property.findById.mockReturnValue({
       lean: jest.fn().mockResolvedValue({
         ...sampleProperty,
-        _id: objectId('prop1'),
+        _id: objectId(propertyId),
+        owner: objectId(sessionUser.userId),
       }),
     });
 
-    render(await PropertyEditPage({ params: { id: 'prop1' } }));
+    render(await PropertyEditPage({ params: { id: propertyId } }));
 
     expect(screen.getByRole('heading', { name: 'Edit Property' })).toBeInTheDocument();
     expect(screen.getByPlaceholderText('eg. Beautiful Apartment In Miami')).toHaveValue(
@@ -209,15 +228,34 @@ describe('account pages', () => {
     expect(screen.getByLabelText('Swimming Pool')).not.toBeChecked();
   });
 
-  it('shows a not-found message when the listing cannot be edited', async () => {
+  it('does not open the edit form for someone else', async () => {
     Property.findById.mockReturnValue({
-      lean: jest.fn().mockResolvedValue(null),
+      lean: jest.fn().mockResolvedValue({
+        ...sampleProperty,
+        owner: objectId('user-2'),
+      }),
     });
 
-    render(await PropertyEditPage({ params: { id: 'missing' } }));
+    render(await PropertyEditPage({ params: { id: propertyId } }));
 
     expect(
-      screen.getByRole('heading', { name: 'Property Not Found' })
+      screen.getByRole('heading', { name: 'You can only edit your own properties' })
     ).toBeInTheDocument();
+    expect(screen.queryByText('Edit Property')).not.toBeInTheDocument();
   });
+
+  it.each([missingId, 'not-an-id'])(
+    'shows a not-found message for the edit page of %s',
+    async (id) => {
+      Property.findById.mockReturnValue({
+        lean: jest.fn().mockResolvedValue(null),
+      });
+
+      render(await PropertyEditPage({ params: { id } }));
+
+      expect(
+        screen.getByRole('heading', { name: 'Property Not Found' })
+      ).toBeInTheDocument();
+    }
+  );
 });

@@ -53,7 +53,7 @@ and the Geocoding API, with a daily quota.
 
 **Before:**
 
-1. `npm run test:coverage` and `npm run build` pass, and CI once there is one.
+1. `npm run test:coverage`, `npm run test:db` and `npm run build` pass, and CI once there is one.
 2. **The same commit is on the QA site, and the [UAT script](uat-script.md) is approved for it.** It's the only test of the real database, Google, Cloudinary and the map.
 3. The [security review](security-review.md) is done, and nothing critical or high is open.
 4. Read "Before deploying" in the [release notes](release-notes.md), if there is one, and do what it says.

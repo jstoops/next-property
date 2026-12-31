@@ -3,6 +3,7 @@
 import connectDB from '@/config/database';
 import Property from '@/models/Property';
 import { getSessionUser } from '@/utils/getSessionUser';
+import { isId } from '@/utils/isId';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 
@@ -11,14 +12,13 @@ async function updateProperty(propertyId, formData) {
 
   const sessionUser = await getSessionUser();
 
-  const { userId } = sessionUser;
-
-  const existingProperty = await Property.findById(propertyId);
-
-  // Verify ownership
-  if (existingProperty.owner.toString() !== userId) {
-    throw new Error('Current user does not own this property.');
+  if (!sessionUser || !sessionUser.userId) {
+    throw new Error('User ID is required');
   }
+
+  if (!isId(propertyId)) throw new Error('Property Not Found');
+
+  const { userId } = sessionUser;
 
   const propertyData = {
     type: formData.get('type'),
@@ -44,13 +44,17 @@ async function updateProperty(propertyId, formData) {
       email: formData.get('seller_info.email'),
       phone: formData.get('seller_info.phone'),
     },
-    owner: userId,
   };
 
-  const updatedProperty = await Property.findByIdAndUpdate(
-    propertyId,
+  // The owner is part of the query, so that the check and the change are one step
+  const updatedProperty = await Property.findOneAndUpdate(
+    { _id: propertyId, owner: userId },
     propertyData
   );
+
+  if (!updatedProperty) {
+    throw new Error('Current user does not own this property.');
+  }
 
   revalidatePath('/', 'layout');
 

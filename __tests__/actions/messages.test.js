@@ -9,7 +9,7 @@ import addMessage from '@/app/actions/addMessage';
 import deleteMessage from '@/app/actions/deleteMessage';
 import markMessageAsRead from '@/app/actions/markMessageAsRead';
 import getUnreadMessageCount from '@/app/actions/getUnreadMessageCount';
-import { buildForm, sessionUser } from '../fixtures';
+import { buildForm, messageId, missingId, sessionUser } from '../fixtures';
 
 jest.mock('@/config/database', () => ({
   __esModule: true,
@@ -96,17 +96,24 @@ describe('message actions', () => {
   });
 
   describe('deleteMessage', () => {
+    it('refuses anything but an id', async () => {
+      getSessionUser.mockResolvedValue(sessionUser);
+
+      await expect(deleteMessage({ $ne: null })).rejects.toThrow('Message Not Found');
+      expect(Message.findById).not.toHaveBeenCalled();
+    });
+
     it('requires a signed-in user', async () => {
       getSessionUser.mockResolvedValue(null);
 
-      await expect(deleteMessage('m1')).rejects.toThrow('User ID is required');
+      await expect(deleteMessage(messageId)).rejects.toThrow('User ID is required');
     });
 
     it('throws when the message does not exist', async () => {
       getSessionUser.mockResolvedValue(sessionUser);
       Message.findById.mockResolvedValue(null);
 
-      await expect(deleteMessage('missing')).rejects.toThrow('Message Not Found');
+      await expect(deleteMessage(missingId)).rejects.toThrow('Message Not Found');
     });
 
     it('throws when the user is not the recipient', async () => {
@@ -116,7 +123,7 @@ describe('message actions', () => {
         deleteOne: jest.fn(),
       });
 
-      await expect(deleteMessage('m1')).rejects.toThrow('Unauthorized');
+      await expect(deleteMessage(messageId)).rejects.toThrow('Unauthorized');
     });
 
     it('deletes a message owned by the recipient', async () => {
@@ -127,7 +134,7 @@ describe('message actions', () => {
       getSessionUser.mockResolvedValue(sessionUser);
       Message.findById.mockResolvedValue(message);
 
-      await expect(deleteMessage('m1')).resolves.toBeUndefined();
+      await expect(deleteMessage(messageId)).resolves.toBeUndefined();
 
       expect(revalidatePath).toHaveBeenCalledWith('/messages', 'page');
       expect(message.deleteOne).toHaveBeenCalled();
@@ -135,22 +142,29 @@ describe('message actions', () => {
   });
 
   describe('markMessageAsRead', () => {
+    it('refuses anything but an id', async () => {
+      getSessionUser.mockResolvedValue(sessionUser);
+
+      await expect(markMessageAsRead({ $ne: null })).rejects.toThrow('Message not found');
+      expect(Message.findById).not.toHaveBeenCalled();
+    });
+
     it('requires a signed-in user', async () => {
       getSessionUser.mockResolvedValue({ userId: 'user-1' });
 
-      await expect(markMessageAsRead('m1')).rejects.toThrow('User ID is required');
+      await expect(markMessageAsRead(messageId)).rejects.toThrow('User ID is required');
     });
 
     it('throws when the message does not exist', async () => {
       getSessionUser.mockResolvedValue(sessionUser);
       Message.findById.mockResolvedValue(null);
 
-      await expect(markMessageAsRead('missing')).rejects.toThrow(
+      await expect(markMessageAsRead(missingId)).rejects.toThrow(
         'Message not found'
       );
     });
 
-    it('returns 401 when the user is not the recipient', async () => {
+    it('throws when someone else marks the message', async () => {
       getSessionUser.mockResolvedValue(sessionUser);
       const message = {
         recipient: { toString: () => 'someone-else' },
@@ -158,11 +172,8 @@ describe('message actions', () => {
       };
       Message.findById.mockResolvedValue(message);
 
-      const response = await markMessageAsRead('m1');
+      await expect(markMessageAsRead(messageId)).rejects.toThrow('Unauthorized');
 
-      expect(response).toBeInstanceOf(Response);
-      expect(response.status).toBe(401);
-      expect(await response.text()).toBe('Unauthorized');
       expect(message.save).not.toHaveBeenCalled();
       expect(revalidatePath).not.toHaveBeenCalled();
     });
@@ -179,7 +190,7 @@ describe('message actions', () => {
       getSessionUser.mockResolvedValue(sessionUser);
       Message.findById.mockResolvedValue(message);
 
-      await expect(markMessageAsRead('m1')).resolves.toBe(expected);
+      await expect(markMessageAsRead(messageId)).resolves.toBe(expected);
 
       expect(message.read).toBe(expected);
       expect(revalidatePath).toHaveBeenCalledWith('/messages', 'page');

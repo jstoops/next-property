@@ -3,6 +3,7 @@ import cloudinary from '@/config/cloudinary';
 import connectDB from '@/config/database';
 import Property from '@/models/Property';
 import { getSessionUser } from '@/utils/getSessionUser';
+import { isId } from '@/utils/isId';
 import { revalidatePath } from 'next/cache';
 
 async function deleteProperty(propertyId) {
@@ -12,6 +13,8 @@ async function deleteProperty(propertyId) {
   if (!sessionUser || !sessionUser.userId) {
     throw new Error('User ID is required');
   }
+
+  if (!isId(propertyId)) throw new Error('Property Not Found');
 
   const { userId } = sessionUser;
 

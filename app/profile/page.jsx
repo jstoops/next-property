@@ -1,21 +1,14 @@
 import Image from 'next/image';
-import connectDB from '@/config/database';
 import Property from '@/models/Property';
-import { getSessionUser } from '@/utils/getSessionUser';
+import { requireSessionUser } from '@/utils/requireSessionUser';
 import profileDefault from '@/assets/images/profile.png';
 import ProfileProperties from '@/components/ProfileProperties';
 import { convertToSerializeableObject } from '@/utils/convertToObject';
 
 const ProfilePage = async () => {
-  await connectDB();
-
-  const sessionUser = await getSessionUser();
+  const sessionUser = await requireSessionUser('/profile');
 
   const { userId } = sessionUser;
-
-  if (!userId) {
-    throw new Error('User ID is required');
-  }
 
   const propertiesDocs = await Property.find({ owner: userId }).lean();
   const properties = propertiesDocs.map(convertToSerializeableObject);
