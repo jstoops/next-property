@@ -13,7 +13,7 @@ Checked 2026-12-31, after the first security fixes, with Node.js 24.
 
 | Check | Result |
 |---|---|
-| Unit tests (`npm run test:coverage`) | 135 pass |
+| Unit tests (`npm run test:coverage`) | 136 pass |
 | Coverage | 100% of statements, branches, functions and lines, which is also the minimum |
 | Lint (`npm run lint`) | not set up: ESLint isn't installed |
 | Build (`npm run build`) | works, but only with a database it can reach |
@@ -138,6 +138,7 @@ reproducing.
 | F-07 | The form says "up to 4 images", but takes any number | Read | Check it in the form and the action |
 | F-08 | When the database can't be reached, the error is only logged. Each page then waits 10 seconds before it fails | Seen while building | Let `connectDB` throw, and set `serverSelectionTimeoutMS` |
 | F-09 | The site can't be built without the database, because the home page is made then | Seen | Make it for each request, or load the properties in a part of the page that is |
+| F-10 | On a phone, "Login or Register" in the ☰ menu did nothing, so nobody could sign in from there | Reported by the maintainer 2026-12-31, on the live site | **Fixed:** it does the same as the button on a wide screen |
 
 ### 6. Do the UAT script once
 

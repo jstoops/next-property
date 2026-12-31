@@ -26,7 +26,7 @@ Last updated 2026-12-31.
 - In #6: `next-session.md` was merged into this page, and the packages were updated, with Node.js 24.
   The built site was tried in a browser with a local MongoDB: pages, search, saving, messages, editing and deleting work.
 - **Who may do what** is fixed and tested with a real database, in #7.
-- 135 unit tests pass with 100% coverage, and 108 database tests. The build works when it can reach a database.
+- 136 unit tests pass with 100% coverage, and 108 database tests. The build works when it can reach a database.
 - Vercel deploys every push: a preview for a branch, and the site itself for `main`. **So merging is releasing.** Previews worked on
   2026-12-24.
 - There is no CI, and lint isn't set up.

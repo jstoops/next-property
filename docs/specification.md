@@ -84,7 +84,7 @@ The site doesn't do these today:
 
 | ID | Requirement | For | Tested by | Gap |
 |---|---|---|---|---|
-| FR-10 | People sign in with Google. The first time makes an account | BR-02 | [sign-in]: “creates a user with a truncated username on first sign in”<br>[sign-in]: “does not create a user who already exists”<br>UAT 7 | |
+| FR-10 | People sign in with Google. The first time makes an account | BR-02 | [sign-in]: “creates a user with a truncated username on first sign in”<br>[sign-in]: “does not create a user who already exists”<br>[navbar]: “signs in with Google from the mobile menu”<br>UAT 7 | |
 | FR-11 | Adding or editing a property, the profile, saved properties and messages ask a visitor to sign in | BR-02 | [middleware]: “protects the signed-in routes with NextAuth”<br>[account]: “sends a visitor of %s to sign in, and back”<br>UAT 7 | |
 | FR-20 | A signed-in person can save a property, remove it again, and see all they saved | BR-01 | [bookmarks]: “adds a bookmark that is not already saved”<br>[bookmarks]: “removes a bookmark that is already saved”<br>[account]: “lists saved properties and the empty state”<br>UAT 14 | |
 
@@ -176,6 +176,7 @@ page as each one closes.
 [message card]: ../__tests__/components/MessageCard.test.jsx
 [messages]: ../__tests__/actions/messages.test.js
 [middleware]: ../__tests__/middleware.test.js
+[navbar]: ../__tests__/components/Navbar.test.jsx
 [profile]: ../__tests__/components/ProfileProperties.test.jsx
 [property actions]: ../__tests__/actions/properties.test.js
 [share]: ../__tests__/components/ShareButtons.test.jsx

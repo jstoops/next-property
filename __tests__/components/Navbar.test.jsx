@@ -59,7 +59,20 @@ describe('Navbar', () => {
     await user.click(screen.getByRole('button', { name: 'Open main menu' }));
 
     expect(screen.getAllByRole('link', { name: 'Home' })).toHaveLength(2);
-    expect(screen.getAllByRole('button', { name: /Login or Register/ }).length).toBeGreaterThan(0);
+  });
+
+  it('signs in with Google from the mobile menu', async () => {
+    const user = userEvent.setup();
+    await renderNavbar();
+    await user.click(screen.getByRole('button', { name: 'Open main menu' }));
+
+    const buttons = await screen.findAllByRole('button', { name: /Login or Register/ });
+    expect(buttons).toHaveLength(2);
+    expect(buttons[1].querySelector('svg')).toBeInTheDocument();
+
+    await user.click(buttons[1]);
+    expect(signIn).toHaveBeenCalledTimes(1);
+    expect(signIn).toHaveBeenCalledWith('google');
   });
 
   it('shows account links and signs the user out', async () => {
