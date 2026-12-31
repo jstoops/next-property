@@ -8,7 +8,7 @@ production, rename "Unreleased" to its version, date and commit, and start a new
 
 ## Unreleased
 
-Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2](https://github.com/jstoops/next-property/pull/2). After that: [#6](https://github.com/jstoops/next-property/pull/6) and [#7](https://github.com/jstoops/next-property/pull/7).
+Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2](https://github.com/jstoops/next-property/pull/2). After that: [#6](https://github.com/jstoops/next-property/pull/6), [#7](https://github.com/jstoops/next-property/pull/7) and [#8](https://github.com/jstoops/next-property/pull/8).
 
 ### Before deploying
 
@@ -31,6 +31,7 @@ Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2
 
 ### Fixed
 
+- **Signing in on a phone:** "Login or Register" in the menu did nothing. ([#8](https://github.com/jstoops/next-property/pull/8))
 - **A property that doesn't exist** shows "Property Not Found" on its page and its edit page, instead of an error.
   ([#1](https://github.com/jstoops/next-property/pull/1))
 - **Editing a property** no longer loses its nightly rate. ([#1](https://github.com/jstoops/next-property/pull/1))
