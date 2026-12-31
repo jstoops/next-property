@@ -81,12 +81,12 @@ Only the maintainer can see most of these. Tick each one that matches, and add a
 **Google Cloud:**
 
 - [ ] **OAuth client:** only this site's redirect addresses.
-- [ ] **Geocoding key:** limited to this site's address and the Geocoding API, with a daily quota and a budget alert.
+- [ ] **The old geocoding key** is deleted: the site no longer uses it. It's in the pages of older deployments.
 
 **Cloudinary and Mapbox:**
 
 - [ ] **People:** two-factor authentication on.
-- [ ] **Mapbox token:** limited to this site's address.
+- [ ] **Mapbox token:** limited to this site's address. The site uses it for the map and to find addresses.
 - [ ] **Cloudinary:** uploads without a signature are off.
 
 **GitHub:**

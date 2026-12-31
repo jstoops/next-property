@@ -20,7 +20,7 @@ The automated tests use stand-ins for the services below, so nothing but this sc
 | Its MongoDB | Saving, finding and reading everything | 1 to 4, 9 to 18 |
 | Google sign-in | Signing in | 7, 13 |
 | Cloudinary | Uploading, showing and deleting pictures | 8, 9, 18 |
-| Mapbox and Google geocoding | The map | 5, 9 |
+| Mapbox | The map | 5, 9 |
 | Vercel | HTTPS, resized pictures, and the settings of the site | 1, 5 |
 | Two people with different accounts | Messages, and what each one may see and do | 13 to 17 |
 | Other browsers and phones | How it looks and works there | 20 to 22 |
