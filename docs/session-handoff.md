@@ -26,7 +26,8 @@ Last updated 2026-12-31.
 - In #6: `next-session.md` was merged into this page, and the packages were updated, with Node.js 24.
   The built site was tried in a browser with a local MongoDB: pages, search, saving, messages, editing and deleting work.
 - **Who may do what** is fixed and tested with a real database, in #7.
-- 135 unit tests pass with 100% coverage, and 108 database tests. The build works when it can reach a database.
+- **Signing in from the phone menu** is fixed in #8.
+- 136 unit tests pass with 100% coverage, and 108 database tests. The build works when it can reach a database.
 - Vercel deploys every push: a preview for a branch, and the site itself for `main`. **So merging is releasing.** Previews worked on
   2026-12-24.
 - There is no CI, and lint isn't set up.
@@ -35,8 +36,8 @@ Last updated 2026-12-31.
 
 ## What to do next
 
-1. **Merge "who may do what"** (#7), if that isn't done, and check the site after it deploys: signing in, adding a property with a small picture, editing it, and the map. Then set the
-   findings to Deployed in the private repository, and list them in the [security review](security-review.md#1-the-code).
+1. **Merge the phone menu fix** (#8), if that isn't done, and check the site after it deploys: signing in, also from a phone's menu, adding a property with a small picture, editing it, and the map. Then set the
+   findings of #7 to Deployed in the private repository, and list them in the [security review](security-review.md#1-the-code).
 2. **[Mongoose 9](maintenance-plan.md#1-update-the-packages-and-check-what-is-live),** which the database tests make safer to do.
 3. **[CI and lint](maintenance-plan.md#3-add-ci-and-lint),** with a MongoDB for the database tests.
 
