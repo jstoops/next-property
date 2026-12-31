@@ -142,7 +142,7 @@ NFR-02 are in [who may do what].
 | ID | Requirement | For | How | Gap |
 |---|---|---|---|---|
 | NFR-40 | A change can only be merged when lint, tests and build pass, and coverage hasn't dropped | BR-06 | `npm run test:coverage` | No CI, and lint isn't set up ([task 3](maintenance-plan.md#3-add-ci-and-lint)) |
-| NFR-41 | A release is checked first against a real database, and by a person | BR-06 | [Releasing](runbook.md#releasing) | No database tests ([task 4](maintenance-plan.md#4-test-against-a-real-mongodb)) |
+| NFR-41 | A release is checked first against a real database, and by a person | BR-06 | [Releasing](runbook.md#releasing) | `npm run test:db`; no browser test yet ([task 4](maintenance-plan.md#4-test-against-a-real-mongodb)) |
 | NFR-42 | The packages and Node.js are supported versions without known weaknesses | BR-05, BR-06 | [Monthly package run](maintenance-plan.md#keep-the-packages-up-to-date) | [Task 1](maintenance-plan.md#1-update-the-packages-and-check-what-is-live) |
 | NFR-43 | Everything that differs between environments is a setting, not code | BR-06 | [Settings](runbook.md#settings) | |
 

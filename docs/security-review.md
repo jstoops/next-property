@@ -18,7 +18,7 @@ isn't fixed yet goes in the maintainer's private security repository, never here
 | Part | Status |
 |---|---|
 | [1. The code](#1-the-code) | read 2026-12-24; findings given to the maintainer privately; fixes in progress |
-| [2. Packages and versions](#2-packages-and-versions) | checked 2026-12-24; updates to do |
+| [2. Packages and versions](#2-packages-and-versions) | checked 2026-12-24; updated 2026-12-31 |
 | [3. Secrets](#3-secrets) | history searched 2026-12-24: none found |
 | [4. Settings outside the code](#4-settings-outside-the-code) | to do: jstoops |
 | [5. Decisions](#5-decisions) | to do: jstoops |
@@ -30,11 +30,18 @@ sessions. The hosted site wasn't touched.
 
 What the review covered, and what each fix must prove, is the table in [task 2 of the plan](maintenance-plan.md#2-security-review-and-fixes).
 
-**Findings fixed:** none yet. Add each here with its pull request once it's merged and deployed.
+**Findings fixed.** Add each here with its pull request once it's merged and deployed.
+
+| Fixed | What the site does now | Severity | Deployed |
+|---|---|---|---|
+| [#7](https://github.com/jstoops/next-property/pull/7) | A property can only be changed by its owner, with the check and the change in one step | High | 2026-12-31 |
+| [#7](https://github.com/jstoops/next-property/pull/7) | The edit page only opens for the property's owner | Medium | 2026-12-31 |
+| [#7](https://github.com/jstoops/next-property/pull/7) | Actions only take ids as text | Low | 2026-12-31 |
 
 ### 2. Packages and versions
 
-`npm audit` isn't clean on 2026-12-31, after the updates of that day. What's left is in [task 1 of the plan](maintenance-plan.md#1-update-the-packages-and-check-what-is-live). Fixed before this review: the
+`npm audit --omit=dev` is clean on 2026-12-31, after the updates of that day ([task 1 of the plan](maintenance-plan.md#1-update-the-packages-and-check-what-is-live)). What `npm audit` still
+lists comes with Jest, and isn't on the site. Fixed before this review: the
 advisories open on 2026-10-07 ([#2](https://github.com/jstoops/next-property/pull/2)).
 
 ### 3. Secrets

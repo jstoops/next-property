@@ -21,15 +21,16 @@ Give the new session access to both repositories, `next-property` and `security-
 
 Last updated 2026-12-31.
 
-- The site has unit tests (#1) and updated packages (#2). Since then only documents have changed: these were written from a review of the code (#3), the
+- The site has unit tests (#1) and updated packages (#2). Then came the documents: these were written from a review of the code (#3), the
   original build notes were added (#4), and tidying those was planned (#5).
 - In #6: `next-session.md` was merged into this page, and the packages were updated, with Node.js 24.
   The built site was tried in a browser with a local MongoDB: pages, search, saving, messages, editing and deleting work.
 - **Who may do what** is fixed and tested with a real database, in #7.
 - **Signing in from the phone menu** is fixed in #8.
 - **On the live site, the maintainer tried** signing in, adding a property with a photo and editing it on 2026-12-31: they work. The map didn't: Mapbox now finds
-  the address too, instead of Google, in #9.
-- 151 unit tests pass with 100% coverage, and 108 database tests. The build works when it can reach a database.
+  the address too, instead of Google (#9). The maintainer checked that on the live site: it works.
+- **Mongoose 9** and more database tests are on the branch `claude/cool-allen-27t69w`, not merged yet. `npm audit` is then clean for the live site.
+- 151 unit tests pass with 100% coverage, and 121 database tests. The build works when it can reach a database.
 - Vercel deploys every push: a preview for a branch, and the site itself for `main`. **So merging is releasing.** Previews worked on
   2026-12-24.
 - There is no CI, and lint isn't set up.
@@ -37,9 +38,9 @@ Last updated 2026-12-31.
 
 ## What to do next
 
-1. **Merge the map fix** (#9), if that isn't done, and check the map of a property with a real address after it deploys. Then set the findings of #7 to Deployed in the private repository, and list them in the [security review](security-review.md#1-the-code).
-2. **[Mongoose 9](maintenance-plan.md#1-update-the-packages-and-check-what-is-live),** which the database tests make safer to do.
-3. **[CI and lint](maintenance-plan.md#3-add-ci-and-lint),** with a MongoDB for the database tests.
+1. **Merge Mongoose 9,** and check the site after it deploys: properties, search, signing in, messages, and adding and editing a property.
+2. **[CI and lint](maintenance-plan.md#3-add-ci-and-lint),** with a MongoDB for the database tests, and F-09.
+3. **[Private data](maintenance-plan.md#2-security-review-and-fixes),** the next area of the security fixes. Answer [decision 4](maintenance-plan.md#decisions-for-the-maintainer) first.
 
 What comes after is in the plan's [order of work](maintenance-plan.md#order-of-work).
 
@@ -48,7 +49,7 @@ What comes after is in the plan's [order of work](maintenance-plan.md#order-of-w
 - The "Do now" list at the top of the private findings.
 - Check that the newest commit of `main` is live in Vercel, after each merge.
 - Go through [the settings](security-review.md#4-settings-outside-the-code): Vercel, MongoDB, Google Cloud, Cloudinary, Mapbox and GitHub.
-- Limit the Mapbox token to the site's address. Once #9 is live, remove the Google geocoding key from Vercel and Google Cloud.
+- Limit the Mapbox token to the site's address. Remove the Google geocoding key from Vercel and Google Cloud.
 - Answer the [decisions](maintenance-plan.md#decisions-for-the-maintainer), first 1 and 2, then 3 and 4.
 
 ## Workflow
@@ -96,6 +97,8 @@ npm run build             # needs MONGO_URI, and the database running
 - **The database tests are apart,** in `__tests__/db/*.db.js` with `jest.db.config.js`. They use the real actions, pages and models. Only the session cookie, `next/*`,
   Cloudinary and two browser components are replaced. They only accept a MongoDB on the same computer, and make and drop a database of their own. To start one with
   Docker: `docker run --rm -p 27017:27017 mongo`.
+- **`test:db` starts Node.js with `--experimental-vm-modules`.** Without it the MongoDB driver can't connect from Jest: "Missing required sub-document 'driver'", or a
+  timeout in every test. The site itself isn't affected.
 - **A new action, page or route needs a rule** in `who-may-do-what.db.js`, or that test fails.
 - **Every new line needs a test,** or `test:coverage` fails.
 

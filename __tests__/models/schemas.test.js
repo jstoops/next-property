@@ -29,7 +29,7 @@ describe('mongoose models', () => {
       'Email already exists'
     );
     expect(User.schema.path('bookmarks').instance).toBe('Array');
-    expect(User.schema.path('bookmarks').caster.options.ref).toBe('Property');
+    expect(User.schema.path('bookmarks').embeddedSchemaType.options.ref).toBe('Property');
     expect(new User({ email: 'ada@example.com', username: 'ada' }).bookmarks).toEqual(
       []
     );

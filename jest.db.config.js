@@ -3,6 +3,8 @@ const nextJest = require('next/jest');
 const createJestConfig = nextJest({ dir: './' });
 
 // The tests that use a real MongoDB: npm run test:db
+// It starts Node.js with --experimental-vm-modules, because the MongoDB driver
+// uses import(), and can't connect from Jest without it.
 /** @type {import('jest').Config} */
 module.exports = createJestConfig({
   setupFiles: [
