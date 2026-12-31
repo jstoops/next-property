@@ -76,7 +76,7 @@ The site doesn't do these today:
 | FR-02 | All properties are listed, 9 on a page | BR-01 | [lists]: “paginates the property catalog”<br>UAT 2 | F-06 |
 | FR-03 | Visitors can search by any part of the name, description or address, and by type | BR-01 | [detail]: “matches location text across listing fields”<br>[detail]: “adds a property type filter and shows an empty result”<br>UAT 3, 4, 10 | F-04, F-05 |
 | FR-04 | A property's page shows its details, prices, amenities and pictures. Selecting a picture shows it large | BR-01 | [detail]: “shows a property and serializes its id”<br>[details]: “shows rates, amenities, and the map”<br>[images]: “renders a single image and opens the gallery”<br>UAT 5 | |
-| FR-05 | The page shows the address on a map, or says that it isn't found | BR-01 | [map]: “shows a marker after the address is geocoded”<br>[map]: “reports an address with no geocode results”<br>UAT 5 | |
+| FR-05 | The page shows an address in the US on a map, or says that it isn't found, or that the map isn't available. It never shows another place | BR-01 | [map]: “shows a marker after the address is found”<br>[map]: “says when the address is not found”<br>[map]: “says when the address cannot be looked up”<br>[address]: “does not take %s for the address”<br>UAT 5 | |
 | FR-06 | A property can be shared on Facebook, X and WhatsApp, and by email | BR-01 | [share]: “builds a share url and a hashtag from the property type”<br>UAT 6 | |
 | FR-07 | The price on a card is the monthly one, or else the weekly or nightly one | BR-01 | [card]: “falls back to weekly and then nightly rates” | |
 
@@ -166,6 +166,7 @@ What the site does wrong is in the Gap columns above, and the order to fix it in
 page as each one closes.
 
 [account]: ../__tests__/pages/account-pages.test.jsx
+[address]: ../__tests__/utils/findAddress.test.js
 [bookmarks]: ../__tests__/actions/bookmarks.test.js
 [card]: ../__tests__/components/PropertyCard.test.jsx
 [detail]: ../__tests__/pages/search-and-detail.test.jsx

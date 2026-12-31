@@ -27,11 +27,12 @@ Last updated 2026-12-31.
   The built site was tried in a browser with a local MongoDB: pages, search, saving, messages, editing and deleting work.
 - **Who may do what** is fixed and tested with a real database, in #7.
 - **Signing in from the phone menu** is fixed in #8.
-- 136 unit tests pass with 100% coverage, and 108 database tests. The build works when it can reach a database.
+- **On the live site, the maintainer tried** signing in, adding a property with a photo and editing it on 2026-12-31: they work. The map didn't: Mapbox now finds
+  the address too, instead of Google, on the branch `claude/cool-allen-27t69w`.
+- 151 unit tests pass with 100% coverage, and 108 database tests. The build works when it can reach a database.
 - Vercel deploys every push: a preview for a branch, and the site itself for `main`. **So merging is releasing.** Previews worked on
   2026-12-24.
 - There is no CI, and lint isn't set up.
-- The main functions were tried in a local copy. Google, Cloudinary and the map weren't.
 - The [UAT script](uat-script.md) has never been done.
 
 ## What to do next

@@ -13,4 +13,3 @@ process.env.CLOUDINARY_API_KEY = 'test-key';
 process.env.CLOUDINARY_API_SECRET = 'test-secret';
 process.env.NEXT_PUBLIC_DOMAIN = 'https://propertypulse.test';
 process.env.NEXT_PUBLIC_MAPBOX_TOKEN = 'test-mapbox-token';
-process.env.NEXT_PUBLIC_GOOGLE_GEOCODING_API_KEY = 'test-geocode-key';

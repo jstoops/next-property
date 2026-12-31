@@ -35,9 +35,8 @@ Property Pulse uses the following technologies:
 - [React Icons](https://react-icons.github.io/react-icons/)
 - [React Photoswipe Gallery](https://photoswipe.com/): A configurable and flexible React component wrapper around PhotoSwipe, a JavaScript image gallery and lightbox.
 - [Cloudinary](https://cloudinary.com/): Cloud storage for images.
-- [Mapbox](https://www.mapbox.com/): Render interactive maps from vector tiles and Mapbox styles.
+- [Mapbox](https://www.mapbox.com/): Render interactive maps from vector tiles and Mapbox styles, and find where an address is.
 - [React Map GL](https://visgl.github.io/react-map-gl/): Type definitions for react-map-gl.
-- [React Geocode](https://www.npmjs.com/package/react-geocode): A module to transform a description of a location (i.e. street address, town name, etc.) into geographic coordinates (i.e. latitude and longitude) and vice versa using Google Maps Geocoding API. Requires an API key for purposes of quota management.
 - [React Spinners](https://www.npmjs.com/package/react-spinners): Collection of loading spinners with React.js based on Halogen.
 - [React Toastify](https://fkhadra.github.io/react-toastify/)
 - [React Share](https://www.npmjs.com/package/react-share): Social media buttons and share counts for react apps.

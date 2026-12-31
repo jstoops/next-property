@@ -1,20 +1,22 @@
-import { render, screen, waitFor } from '@testing-library/react';
-import { fromAddress, setDefaults } from 'react-geocode';
+import { act, render, screen } from '@testing-library/react';
 import PropertyMap from '@/components/PropertyMap';
+import { findAddress } from '@/utils/findAddress';
 import { sampleProperty } from '../fixtures';
 
-jest.mock('react-geocode', () => ({
-  setDefaults: jest.fn(),
-  fromAddress: jest.fn(),
-}));
+jest.mock('@/utils/findAddress', () => ({ findAddress: jest.fn() }));
+
+let reportMapError;
 
 jest.mock('react-map-gl/mapbox', () => ({
   __esModule: true,
-  default: ({ children, mapboxAccessToken }) => (
-    <div data-testid='map' data-token={mapboxAccessToken}>
-      {children}
-    </div>
-  ),
+  default: ({ children, mapboxAccessToken, onError }) => {
+    reportMapError = onError;
+    return (
+      <div data-testid='map' data-token={mapboxAccessToken}>
+        {children}
+      </div>
+    );
+  },
   Marker: ({ children, longitude, latitude }) => (
     <div data-testid='marker' data-lng={longitude} data-lat={latitude}>
       {children}
@@ -24,32 +26,32 @@ jest.mock('react-map-gl/mapbox', () => ({
 
 jest.mock('mapbox-gl', () => ({}));
 
+const position = { latitude: 25.76, longitude: -80.19 };
+
 describe('PropertyMap', () => {
   beforeEach(() => {
-    setDefaults.mockClear();
-    fromAddress.mockReset();
+    findAddress.mockReset();
+    jest.spyOn(console, 'error').mockImplementation(() => {});
   });
 
-  it('shows a marker after the address is geocoded', async () => {
-    let resolveGeocode;
-    fromAddress.mockReturnValue(
+  afterEach(() => {
+    console.error.mockRestore();
+  });
+
+  it('shows a marker after the address is found', async () => {
+    let resolveAddress;
+    findAddress.mockReturnValue(
       new Promise((resolve) => {
-        resolveGeocode = resolve;
+        resolveAddress = resolve;
       })
     );
 
     render(<PropertyMap property={sampleProperty} />);
 
     expect(screen.getByLabelText('Loading Spinner')).toBeInTheDocument();
-    expect(setDefaults).toHaveBeenCalledWith({
-      key: 'test-geocode-key',
-      language: 'en',
-      region: 'us',
-    });
+    expect(findAddress).toHaveBeenCalledWith(sampleProperty.location);
 
-    resolveGeocode({
-      results: [{ geometry: { location: { lat: 25.76, lng: -80.19 } } }],
-    });
+    resolveAddress(position);
 
     expect(await screen.findByTestId('map')).toHaveAttribute(
       'data-token',
@@ -57,25 +59,40 @@ describe('PropertyMap', () => {
     );
     expect(screen.getByTestId('marker')).toHaveAttribute('data-lat', '25.76');
     expect(screen.getByTestId('marker')).toHaveAttribute('data-lng', '-80.19');
-    expect(fromAddress).toHaveBeenCalledWith('1 Bay St Miami FL 33101');
   });
 
-  it('reports an address with no geocode results', async () => {
-    fromAddress.mockResolvedValue({ results: [] });
+  it('says when the address is not found', async () => {
+    findAddress.mockResolvedValue(null);
 
     render(<PropertyMap property={sampleProperty} />);
 
-    expect(await screen.findByText('No location data found')).toBeInTheDocument();
+    expect(
+      await screen.findByText("We couldn't find this address on the map")
+    ).toBeInTheDocument();
   });
 
-  it('reports a geocoding failure', async () => {
-    jest.spyOn(console, 'log').mockImplementation(() => {});
-    fromAddress.mockRejectedValue(new Error('quota'));
+  it('says when the address cannot be looked up', async () => {
+    findAddress.mockRejectedValue(new Error('Mapbox answered 401'));
 
     render(<PropertyMap property={sampleProperty} />);
 
-    expect(await screen.findByText('No location data found')).toBeInTheDocument();
-    await waitFor(() => expect(console.log).toHaveBeenCalled());
-    console.log.mockRestore();
+    expect(
+      await screen.findByText("The map isn't available right now")
+    ).toBeInTheDocument();
+    expect(console.error).toHaveBeenCalled();
+  });
+
+  it('says when the map refuses the token, but not for a lesser error', async () => {
+    findAddress.mockResolvedValue(position);
+    render(<PropertyMap property={sampleProperty} />);
+    await screen.findByTestId('map');
+
+    act(() => reportMapError({ error: { status: 404 } }));
+    act(() => reportMapError({}));
+    expect(screen.getByTestId('map')).toBeInTheDocument();
+
+    act(() => reportMapError({ error: { status: 403 } }));
+    expect(screen.getByText("The map isn't available right now")).toBeInTheDocument();
+    expect(screen.queryByTestId('map')).not.toBeInTheDocument();
   });
 });

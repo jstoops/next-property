@@ -13,7 +13,7 @@ Checked 2026-12-31, after the first security fixes, with Node.js 24.
 
 | Check | Result |
 |---|---|
-| Unit tests (`npm run test:coverage`) | 136 pass |
+| Unit tests (`npm run test:coverage`) | 151 pass |
 | Coverage | 100% of statements, branches, functions and lines, which is also the minimum |
 | Lint (`npm run lint`) | not set up: ESLint isn't installed |
 | Build (`npm run build`) | works, but only with a database it can reach |
@@ -139,6 +139,7 @@ reproducing.
 | F-08 | When the database can't be reached, the error is only logged. Each page then waits 10 seconds before it fails | Seen while building | Let `connectDB` throw, and set `serverSelectionTimeoutMS` |
 | F-09 | The site can't be built without the database, because the home page is made then | Seen | Make it for each request, or load the properties in a part of the page that is |
 | F-10 | On a phone, "Login or Register" in the ☰ menu did nothing, so nobody could sign in from there | Reported by the maintainer 2026-12-31, on the live site | **Fixed** in [#8](https://github.com/jstoops/next-property/pull/8): it does the same as the button on a wide screen |
+| F-11 | The map never shows: every property says "No location data found". Google refuses the lookups, as the project has no billing | Reported by the maintainer 2026-12-31, and seen on the live site | **Fixed:** Mapbox finds the address, and the page says whether it's the address or the map that is the problem ([DD-13](architecture.md#design-decision-log)) |
 
 ### 6. Do the UAT script once
 
@@ -232,7 +233,7 @@ with: with many properties, move to MongoDB's text search. Check with `explain('
 
 ### Check use of the outside services
 
-**Monthly:** Cloudinary's storage, Mapbox's map loads and Google's geocoding calls, against what is free. See the
+**Monthly:** Cloudinary's storage, Mapbox's map loads and address lookups, against what is free. See the
 [runbook](runbook.md#check-use-of-the-outside-services).
 
 ## Decisions for the maintainer

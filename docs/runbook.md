@@ -41,13 +41,11 @@ it, and changing it needs a new build.
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | sign-in with Google | yes |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | pictures | to add and delete properties |
 | `NEXT_PUBLIC_DOMAIN` | the site's address, in shared links | yes |
-| `NEXT_PUBLIC_MAPBOX_TOKEN` | the map | for the map |
-| `NEXT_PUBLIC_GOOGLE_GEOCODING_API_KEY` | finds an address on the map | for the map |
+| `NEXT_PUBLIC_MAPBOX_TOKEN` | the map, and finding an address on it | for the map |
 
 `NEXTAUTH_*` are read by NextAuth, so they don't appear in the code.
 
-**The last two can be seen by everyone, and must be limited in their dashboards:** the Mapbox token to the site's address, and the Google key to the site's address
-and the Geocoding API, with a daily quota.
+**The Mapbox token can be seen by everyone,** so it must be limited to the site's address in Mapbox's dashboard.
 
 ## Releasing
 
@@ -70,7 +68,7 @@ and rename "Unreleased" in the release notes.
 ### Set up a new site
 
 1. **MongoDB:** a user that can only read and write this site's database.
-2. **Google Cloud:** an OAuth client with the redirect address `https://<site>/api/auth/callback/google`, and a key for the Geocoding API.
+2. **Google Cloud:** an OAuth client with the redirect address `https://<site>/api/auth/callback/google`.
 3. **Cloudinary** and **Mapbox:** an account and a token.
 4. Set all the [settings](#settings), deploy, and do the UAT script.
 
@@ -115,7 +113,7 @@ Set the new value in Vercel, **redeploy**, check the site, then revoke the old o
 
 ### Check use of the outside services
 
-**When:** monthly. Compare Cloudinary, Mapbox and Google Cloud's usage pages with last month. The map and the address are looked up on every view of a property, so a jump
+**When:** monthly. Compare Cloudinary's and Mapbox's usage pages with last month. The map and the address are looked up on every view of a property, so a jump
 means many visitors, or that someone else uses the key: see [Settings](#settings).
 
 ### Keep the packages up to date, and check the indexes
@@ -132,7 +130,8 @@ See [Regular maintenance](maintenance-plan.md#regular-maintenance) in the plan.
 | Messages doesn't open for one person | a message about a deleted property (F-03) | delete that message |
 | An owner's name is gone from a property | F-01 | until it's fixed, set `seller_info.name` in the database after each edit: the edit form can't save it |
 | Google says `redirect_uri_mismatch` | the site's address isn't in the OAuth client | add it |
-| "No location data found" on every property | the geocoding key: a wrong limit, or its quota is used up | Google Cloud |
+| "The map isn't available right now" | Mapbox can't be reached, or refuses the token: a wrong limit on addresses, or the free amount is used up. The browser's console says which | Mapbox |
+| "We couldn't find this address on the map" | Mapbox isn't sure of the address, or it's outside the US | check the property's street, number, city and state |
 | The map is empty | the Mapbox token, or its limit on addresses | Mapbox |
 
 In production an error page has only a **digest** number in the log: search for it in Vercel's Logs.
