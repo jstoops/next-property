@@ -9,7 +9,7 @@ isn't fixed yet goes in the maintainer's private security repository, never here
 
 ## Where things stand
 
-Checked 2026-12-24 on `8d72bc6`, with Node.js 22.
+Checked 2026-12-31, after the package updates, with Node.js 24.
 
 | Check | Result |
 |---|---|
@@ -17,7 +17,7 @@ Checked 2026-12-24 on `8d72bc6`, with Node.js 22.
 | Coverage | 100% of statements, branches, functions and lines, which is also the minimum |
 | Lint (`npm run lint`) | not set up: ESLint isn't installed |
 | Build (`npm run build`) | works, but only with a database it can reach |
-| Packages (`npm audit`) | not clean: [task 1](#1-update-the-packages-and-check-what-is-live) |
+| Packages (`npm audit`) | not clean: Mongoose 9 is needed ([task 1](#1-update-the-packages-and-check-what-is-live)). The rest comes with Jest, and isn't on the site |
 | CI | none |
 | Browser and real-database tests | none |
 
@@ -49,7 +49,7 @@ What there is to do, by priority. Parts of some tasks go together: see the [orde
 
 | # | Task | State |
 |---|---|---|
-| 1 | [Update the packages, and check what is live](#1-update-the-packages-and-check-what-is-live) | to do |
+| 1 | [Update the packages, and check what is live](#1-update-the-packages-and-check-what-is-live) | updated 2026-12-31; Mongoose 9 and the check in Vercel to do |
 | 2 | [Security review and fixes](#2-security-review-and-fixes) | code reviewed 2026-12-24; fixes to do |
 | 3 | [Add CI and lint](#3-add-ci-and-lint) | to do |
 | 4 | [Test against a real MongoDB](#4-test-against-a-real-mongodb) | to do, with task 2 |
@@ -62,8 +62,8 @@ What there is to do, by priority. Parts of some tasks go together: see the [orde
 
 Some tasks go together, so this is the order to do them in, one pull request for each area:
 
-1. **Packages** (task 1): patch versions first.
-2. **Who may do what,** the first area of task 2, with the database tests of task 4.
+1. **Packages** (task 1): done, but for Mongoose 9.
+2. **Who may do what,** the first area of task 2, with the database tests of task 4. Then Mongoose 9.
 3. **CI and lint** (task 3), with F-09, so that the build needs no database.
 4. **Private data, messages, input, uploads and browser protections,** the rest of task 2, with F-02 and F-05 to F-07.
 5. **The other functionality issues** (task 5): F-01 first, which is one character, and F-03.
@@ -72,11 +72,14 @@ Some tasks go together, so this is the order to do them in, one pull request for
 
 ### 1. Update the packages, and check what is live
 
-- **Next.js** 15.5.27 → 15.5.31, **mongoose** 8.24.5 → 8.24.15, and the other minor and patch versions in `npm outdated`.
-- **`mongodb`** is in `package.json`, but no code uses it directly: Mongoose brings its own. Remove it.
-- **The pins in `overrides`:** check whether each is still needed, and `cross-spawn`, `ws` and `parse5`, which come with other packages.
-- **Set `engines`** in `package.json` to a supported Node.js, which Vercel then uses too.
-- **For the maintainer:** compare the commit that is live in Vercel with `main`, and deploy the update after the UAT script.
+Done 2026-12-31: every package is on its newest minor or patch version, `mongodb` is no longer installed directly, `engines` asks for Node.js 24, and the
+pins for `@babel/runtime` and `js-yaml` are gone because they were holding back fixes. Tested with a real build and a local MongoDB.
+
+Still to do:
+
+- **Mongoose 9,** in its own pull request, right after the database tests of task 4. It's needed before a release: `npm audit` isn't clean for the live site
+  without it, as Mongoose 8 only works with version 6 of the MongoDB driver. Remove the `mongodb` pin with it.
+- **For the maintainer:** compare the commit that is live in Vercel with `main`, and check after the merge that it was built with Node.js 24.
 
 ### 2. Security review and fixes
 
@@ -204,17 +207,17 @@ a date, or accept it and say why. Fix each with a test that fails without the fi
 **Monthly, and before each release.** Each run is its own pull request.
 
 - **Security patches:** `npm audit`, and GitHub's Dependabot alerts.
-- **Pinned versions:** `overrides` in `package.json` pins `postcss`, `@babel/runtime` and `js-yaml`. A pin also blocks later fixes, so check each one every
+- **Pinned versions:** `overrides` in `package.json` pins `postcss` (Next.js asks for an older one) and `mongodb` (Mongoose 8 does). A pin also blocks later fixes, so check each one every
   time, and remove those no longer needed.
 - **Versions:** `npm outdated`. Take minor and patch updates. Give each new major version its own pull request.
 - **Afterwards:** tests **and the build**, and the UAT steps for the service that the package talks to.
 
-Behind by a major version on 2026-12-24:
+Behind by a major version on 2026-12-31:
 
 | Package | Now → latest | Note |
 |---|---|---|
 | `next` | 15.5 → 16.5 | 15.5 still gets fixes. First `await` all `params` and `searchParams` |
-| `mongoose` | 8 → 9 | Do after task 4, so the queries are tested |
+| `mongoose` | 8 → 9 | Do right after the database tests of task 4, and before a release |
 | `react-share`, `react-spinners`, `@testing-library/jest-dom` | see `npm outdated` | One at a time |
 
 `next-auth` 4 is still npm's `latest`. Version 5 has been a beta for a long time: wait.
