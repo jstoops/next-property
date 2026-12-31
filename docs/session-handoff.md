@@ -28,7 +28,7 @@ Last updated 2026-12-31.
 - **Who may do what** is fixed and tested with a real database, in #7.
 - **Signing in from the phone menu** is fixed in #8.
 - **On the live site, the maintainer tried** signing in, adding a property with a photo and editing it on 2026-12-31: they work. The map didn't: Mapbox now finds
-  the address too, instead of Google, on the branch `claude/cool-allen-27t69w`.
+  the address too, instead of Google, in #9.
 - 151 unit tests pass with 100% coverage, and 108 database tests. The build works when it can reach a database.
 - Vercel deploys every push: a preview for a branch, and the site itself for `main`. **So merging is releasing.** Previews worked on
   2026-12-24.
@@ -37,8 +37,7 @@ Last updated 2026-12-31.
 
 ## What to do next
 
-1. **Merge the phone menu fix** (#8), if that isn't done, and check the site after it deploys: signing in, also from a phone's menu, adding a property with a small picture, editing it, and the map. Then set the
-   findings of #7 to Deployed in the private repository, and list them in the [security review](security-review.md#1-the-code).
+1. **Merge the map fix** (#9), if that isn't done, and check the map of a property with a real address after it deploys. Then set the findings of #7 to Deployed in the private repository, and list them in the [security review](security-review.md#1-the-code).
 2. **[Mongoose 9](maintenance-plan.md#1-update-the-packages-and-check-what-is-live),** which the database tests make safer to do.
 3. **[CI and lint](maintenance-plan.md#3-add-ci-and-lint),** with a MongoDB for the database tests.
 
@@ -49,6 +48,7 @@ What comes after is in the plan's [order of work](maintenance-plan.md#order-of-w
 - The "Do now" list at the top of the private findings.
 - Check that the newest commit of `main` is live in Vercel, after each merge.
 - Go through [the settings](security-review.md#4-settings-outside-the-code): Vercel, MongoDB, Google Cloud, Cloudinary, Mapbox and GitHub.
+- Limit the Mapbox token to the site's address. Once #9 is live, remove the Google geocoding key from Vercel and Google Cloud.
 - Answer the [decisions](maintenance-plan.md#decisions-for-the-maintainer), first 1 and 2, then 3 and 4.
 
 ## Workflow

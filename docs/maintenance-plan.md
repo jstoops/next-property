@@ -139,7 +139,7 @@ reproducing.
 | F-08 | When the database can't be reached, the error is only logged. Each page then waits 10 seconds before it fails | Seen while building | Let `connectDB` throw, and set `serverSelectionTimeoutMS` |
 | F-09 | The site can't be built without the database, because the home page is made then | Seen | Make it for each request, or load the properties in a part of the page that is |
 | F-10 | On a phone, "Login or Register" in the ☰ menu did nothing, so nobody could sign in from there | Reported by the maintainer 2026-12-31, on the live site | **Fixed** in [#8](https://github.com/jstoops/next-property/pull/8): it does the same as the button on a wide screen |
-| F-11 | The map never shows: every property says "No location data found". Google refuses the lookups, as the project has no billing | Reported by the maintainer 2026-12-31, and seen on the live site | **Fixed:** Mapbox finds the address, and the page says whether it's the address or the map that is the problem ([DD-13](architecture.md#design-decision-log)) |
+| F-11 | The map never shows: every property says "No location data found". Google refuses the lookups, as the project has no billing | Reported by the maintainer 2026-12-31, and seen on the live site | **Fixed** in [#9](https://github.com/jstoops/next-property/pull/9): Mapbox finds the address, and the page says whether it's the address or the map that is the problem ([DD-13](architecture.md#design-decision-log)) |
 
 ### 6. Do the UAT script once
 

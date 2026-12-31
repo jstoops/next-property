@@ -8,11 +8,12 @@ production, rename "Unreleased" to its version, date and commit, and start a new
 
 ## Unreleased
 
-Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2](https://github.com/jstoops/next-property/pull/2). After that: [#6](https://github.com/jstoops/next-property/pull/6), [#7](https://github.com/jstoops/next-property/pull/7) and [#8](https://github.com/jstoops/next-property/pull/8).
+Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2](https://github.com/jstoops/next-property/pull/2). After that: [#6](https://github.com/jstoops/next-property/pull/6), [#7](https://github.com/jstoops/next-property/pull/7), [#8](https://github.com/jstoops/next-property/pull/8) and [#9](https://github.com/jstoops/next-property/pull/9).
 
 ### Before deploying
 
 - **Node.js 24:** Vercel should switch to it by itself, from `engines` in `package.json`. Check in the deployment that it did. ([#6](https://github.com/jstoops/next-property/pull/6))
+- **After deploying,** remove `NEXT_PUBLIC_GOOGLE_GEOCODING_API_KEY` from Vercel, and delete that key in Google Cloud. The site no longer uses it. ([#9](https://github.com/jstoops/next-property/pull/9))
 
 ### Security
 
@@ -31,6 +32,8 @@ Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2
 
 ### Fixed
 
+- **The map** on a property's page shows again. Mapbox now finds the address, instead of Google. ([#9](https://github.com/jstoops/next-property/pull/9))
+- **When there is no map,** the page says whether the address wasn't found or the map isn't available. ([#9](https://github.com/jstoops/next-property/pull/9))
 - **Signing in on a phone:** "Login or Register" in the menu did nothing. ([#8](https://github.com/jstoops/next-property/pull/8))
 - **A property that doesn't exist** shows "Property Not Found" on its page and its edit page, instead of an error.
   ([#1](https://github.com/jstoops/next-property/pull/1))
@@ -38,6 +41,7 @@ Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2
 
 ### Changed
 
+- **Only addresses in the US** are looked up, and a pin only shows when the address really matches. ([#9](https://github.com/jstoops/next-property/pull/9))
 - **The edit page** asks visitors to sign in, and only opens for the property's owner. ([#7](https://github.com/jstoops/next-property/pull/7))
 - **After signing in,** people return to the page they asked for. ([#7](https://github.com/jstoops/next-property/pull/7))
 - **Node.js 24** is the version to use, set in `package.json`. ([#6](https://github.com/jstoops/next-property/pull/6))
