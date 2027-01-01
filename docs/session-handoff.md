@@ -19,7 +19,7 @@ Give the new session access to both repositories, `next-property` and `security-
 
 ## Where it stopped
 
-Last updated 2026-12-31.
+Last updated 2027-01-01.
 
 - The site has unit tests (#1) and updated packages (#2). Then came the documents: these were written from a review of the code (#3), the
   original build notes were added (#4), and tidying those was planned (#5).
@@ -30,16 +30,17 @@ Last updated 2026-12-31.
 - **On the live site, the maintainer tried** signing in, adding a property with a photo and editing it on 2026-12-31: they work. The map didn't: Mapbox now finds
   the address too, instead of Google (#9). The maintainer checked that on the live site: it works.
 - **Mongoose 9** and more database tests came with #10. `npm audit` is clean for the live site.
-- 153 unit tests pass with 100% coverage, and 121 database tests. The build needs no settings or database.
+- **Private data:** pages send the browser only what it uses, and the example API routes are gone. On the branch `claude/cool-allen-27t69w`, not merged yet.
+- 148 unit tests pass with 100% coverage, and 122 database tests. The build needs no settings or database.
 - Vercel deploys every push: a preview for a branch, and the site itself for `main`. **So merging is releasing.** Previews worked on
   2026-12-24.
-- **CI, CodeQL and lint** are in #11.
+- **CI, CodeQL and lint** came with #11. `main` only takes pull requests that pass them.
 - The [UAT script](uat-script.md) has never been done.
 
 ## What to do next
 
-1. **Merge CI and lint** (#11), if that isn't done, then make the checks required on `main` ([task 3](maintenance-plan.md#3-add-ci-and-lint)).
-2. **[Private data](maintenance-plan.md#2-security-review-and-fixes),** the next area of the security fixes. Answer [decision 4](maintenance-plan.md#decisions-for-the-maintainer) first.
+1. **Merge the private data fixes,** and check a property's page, the profile and the messages on the live site.
+2. **[Messages](maintenance-plan.md#2-security-review-and-fixes),** the next area of the security fixes, with F-12.
 
 What comes after is in the plan's [order of work](maintenance-plan.md#order-of-work).
 
@@ -49,7 +50,7 @@ What comes after is in the plan's [order of work](maintenance-plan.md#order-of-w
 - Check that the newest commit of `main` is live in Vercel, after each merge.
 - Go through [the settings](security-review.md#4-settings-outside-the-code): Vercel, MongoDB, Google Cloud, Cloudinary, Mapbox and GitHub.
 - Limit the Mapbox token to the site's address. Remove the Google geocoding key from Vercel and Google Cloud.
-- Answer the [decisions](maintenance-plan.md#decisions-for-the-maintainer), first 1 and 2, then 3 and 4.
+- Answer the [decisions](maintenance-plan.md#decisions-for-the-maintainer), first 1 and 2, then 3.
 
 ## Workflow
 
@@ -97,6 +98,7 @@ npm run build             # needs no settings or database
   Docker: `docker run --rm -p 27017:27017 mongo`.
 - **`test:db` starts Node.js with `--experimental-vm-modules`.** Without it the MongoDB driver can't connect from Jest: "Missing required sub-document 'driver'", or a
   timeout in every test. The site itself isn't affected.
+- **A client component that gets a new field** needs it in the page, and in the list of `__tests__/db/what-the-browser-gets.db.js`.
 - **A new action, page or route needs a rule** in `who-may-do-what.db.js`, or that test fails.
 - **Every new line needs a test,** or `test:coverage` fails.
 

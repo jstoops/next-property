@@ -362,21 +362,6 @@ const rules = {
     owner: shows(['Private question']),
     otherOwner: shows(['You have no messages'], ['Private question']),
   },
-
-  'app/api/properties/route.js': {
-    run: async () =>
-      (await require('@/app/api/properties/route').GET()).text(),
-    ...publicPage("Owner's house", "Other owner's house"),
-  },
-  'app/api/properties/[id]/route.js': {
-    run: async () =>
-      (
-        await require('@/app/api/properties/[id]/route').GET(null, {
-          params: { id: ids.property },
-        })
-      ).text(),
-    ...publicPage("Owner's house"),
-  },
 };
 
 // NextAuth's own addresses

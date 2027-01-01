@@ -13,13 +13,13 @@ Checked 2026-12-31, after the update to Mongoose 9, with Node.js 24.
 
 | Check | Result |
 |---|---|
-| Unit tests (`npm run test:coverage`) | 153 pass |
+| Unit tests (`npm run test:coverage`) | 148 pass |
 | Coverage | 100% of statements, branches, functions and lines, which is also the minimum |
 | Lint (`npm run lint`) | clean, also of warnings |
 | Build (`npm run build`) | works, without settings or a database |
 | Packages (`npm audit`) | clean for the live site (`npm audit --omit=dev`). What's left comes with Jest, and isn't on the site |
 | CI | lint, unit tests, database tests, build, package audit and CodeQL, on every push or pull request |
-| Database tests (`npm run test:db`) | 121 pass: who may do what, what is saved, search and lists ([task 4](#4-test-against-a-real-mongodb)) |
+| Database tests (`npm run test:db`) | 122 pass: who may do what, what the browser gets, what is saved, search and lists ([task 4](#4-test-against-a-real-mongodb)) |
 | Browser tests | none |
 
 **100% coverage doesn't mean that it works.** It means that every line ran in a test. MongoDB, NextAuth and Next.js are replaced by stand-ins, and
@@ -51,8 +51,8 @@ What there is to do, by priority. Parts of some tasks go together: see the [orde
 | # | Task | State |
 |---|---|---|
 | 1 | [Update the packages, and check what is live](#1-update-the-packages-and-check-what-is-live) | updated 2026-12-31, Mongoose 9 included; the check in Vercel to do |
-| 2 | [Security review and fixes](#2-security-review-and-fixes) | code reviewed 2026-12-24; who may do what fixed 2026-12-31; the other areas to do |
-| 3 | [Add CI and lint](#3-add-ci-and-lint) | done 2027-01-01; requiring the checks on `main` to do |
+| 2 | [Security review and fixes](#2-security-review-and-fixes) | code reviewed 2026-12-24; who may do what fixed 2026-12-31, and private data 2027-01-01; the other areas to do |
+| 3 | [Add CI and lint](#3-add-ci-and-lint) | done 2027-01-01, and required on `main` |
 | 4 | [Test against a real MongoDB](#4-test-against-a-real-mongodb) | who may do what, saving, search and lists done 2026-12-31; the browser test to do |
 | 5 | [Fix the functionality issues](#5-fix-the-functionality-issues) | to do |
 | 6 | [Do the UAT script once](#6-do-the-uat-script-once) | to do; required before production |
@@ -66,7 +66,7 @@ Some tasks go together, so this is the order to do them in, one pull request for
 1. **Packages** (task 1): done.
 2. **Who may do what,** the first area of task 2, with the database tests of task 4: done, and Mongoose 9.
 3. **CI and lint** (task 3), with F-09, so that the build needs no database: done.
-4. **Private data, messages, input, uploads and browser protections,** the rest of task 2, with F-02 and F-05 to F-07.
+4. **Private data** (task 2): done. **Messages, input, uploads and browser protections,** the rest of task 2, with F-02 and F-05 to F-07.
 5. **The other functionality issues** (task 5): F-01 first, which is one character, and F-03.
 6. **The UAT script** (task 6), on the version that is live after that.
 7. **Clean up** (task 7). Task 8 can be done at any time.
@@ -92,7 +92,7 @@ Work through these areas, one pull request each. Each is done when its tests pas
 | Area | What the tests must show |
 |---|---|
 | Who may do what | For **every** server action, route and page: a visitor, a renter, the owner and another owner each get exactly what the [specification](specification.md#security) says. Make the list from the code, so a new action without a test fails. **Done 2026-12-31:** `__tests__/db/who-may-do-what.db.js` |
-| Private data | What each page and route sends to the browser, compared with what it shows |
+| Private data | What each page and route sends to the browser, compared with what it shows. **Done 2027-01-01:** `__tests__/db/what-the-browser-gets.db.js`. The owner's id in the contact form goes with the next area |
 | Messages | Who gets one, about what, and how many |
 | Input | Types, ids, lengths and ranges for everything that is stored, searched or in an address |
 | Uploads | Who may upload, what, and how much |
@@ -110,12 +110,8 @@ Done 2027-01-01 in [#11](https://github.com/jstoops/next-property/pull/11), in `
 - **Lint:** `npm run lint` is ESLint with the rules of Next.js, and fails on warnings too.
 - **Actions** are pinned to a commit. Look for newer ones in the [monthly run](#keep-the-packages-up-to-date).
 
-Still to do:
-
-- **For the maintainer:** the ruleset on `main` blocks force pushes and deletion. Its "Require status checks to pass" has an empty list, so it doesn't stop anything yet.
-  Once these have run on `main`, add: **Lint**, **Unit tests**, **Database tests**, **Build**, **Package audit**, **CodeQL (javascript-typescript)** and
-  **CodeQL (actions)**. Then "Require code scanning results" can be turned on, with CodeQL. Add "Require a pull request before merging" too. Code quality results come from
-  another GitHub product: leave that off.
+The ruleset on `main` since 2027-01-01: changes only come in by pull request, with these checks and CodeQL's results, and it can't be deleted or force-pushed. A new job in CI must be
+added to it. Code quality results come from another GitHub product: leave that off.
 
 ### 4. Test against a real MongoDB
 
@@ -149,6 +145,7 @@ reproducing.
 | F-09 | The site can't be built without the database, because the home page is made then | Seen | **Fixed:** the home page, and the pages that need someone signed in, are made for each request |
 | F-10 | On a phone, "Login or Register" in the ☰ menu did nothing, so nobody could sign in from there | Reported by the maintainer 2026-12-31, on the live site | **Fixed** in [#8](https://github.com/jstoops/next-property/pull/8): it does the same as the button on a wide screen |
 | F-11 | The map never shows: every property says "No location data found". Google refuses the lookups, as the project has no billing | Reported by the maintainer 2026-12-31, and seen on the live site | **Fixed** in [#9](https://github.com/jstoops/next-property/pull/9): Mapbox finds the address, and the page says whether it's the address or the map that is the problem ([DD-13](architecture.md#design-decision-log)) |
+| F-12 | A message doesn't show the name of who sent it, though the form asks for it | Read | Show it on the card, and send it to the page |
 
 ### 6. Do the UAT script once
 
@@ -255,7 +252,6 @@ When one is decided, move the answer to the document it belongs to.
 | 1 | Is the site on Vercel QA or production? | QA until the security fixes are in, like prostore | the [runbook](runbook.md#environments) |
 | 2 | Is this a product, or a portfolio project? | If only a portfolio: sample properties, and sign-in only for people you invite | how much of this plan to do |
 | 3 | When a property is deleted, what happens to messages about it? | Keep them, marked "Deleted property" | F-03 |
-| 4 | Keep the two example API routes? Nothing uses them | Remove them | step 4 of the [order of work](#order-of-work), and [clean up](#7-clean-up) |
 | 5 | Who checks listings and messages, and how does someone report one? | An email address in the footer | a release |
 | 6 | Are the problem and business requirements in the [specification](specification.md) right? They were worked out from the code | | the specification |
 | 7 | How long are accounts and messages kept, and how does someone get or delete theirs? | | a release |

@@ -7,13 +7,16 @@ import { requireSessionUser } from '@/utils/requireSessionUser';
 // Made for each request: it reads the database, which isn't there during a build
 export const dynamic = 'force-dynamic';
 
+// Only what a card shows, as all of it goes to the browser
+const shown = 'property body email phone createdAt read';
+
 const MessagesPage = async () => {
   const { userId } = await requireSessionUser('/messages');
 
   const readMessages = await Message.find({ recipient: userId, read: true })
     .sort({ createdAt: -1 }) // Sort read messages in asc order
-    .populate('sender', 'username')
-    .populate('property', 'name')
+    .select(shown)
+    .populate('property', 'name -_id')
     .lean();
 
   const unreadMessages = await Message.find({
@@ -21,17 +24,14 @@ const MessagesPage = async () => {
     read: false,
   })
     .sort({ createdAt: -1 }) // Sort read messages in asc order
-    .populate('sender', 'username')
-    .populate('property', 'name')
+    .select(shown)
+    .populate('property', 'name -_id')
     .lean();
 
   // Convert to serializable object so we can pass to client component.
-  const messages = [...unreadMessages, ...readMessages].map((messageDoc) => {
-    const message = convertToSerializeableObject(messageDoc);
-    message.sender = convertToSerializeableObject(messageDoc.sender);
-    message.property = convertToSerializeableObject(messageDoc.property);
-    return message;
-  });
+  const messages = [...unreadMessages, ...readMessages].map(
+    convertToSerializeableObject
+  );
 
   return (
     <section className='bg-blue-50'>

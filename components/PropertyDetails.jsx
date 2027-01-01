@@ -92,7 +92,7 @@ const PropertyDetails = ({ property }) => {
       </div>
       {/* <!-- Map --> */}
       <div className='bg-white p-6 rounded-lg shadow-md mt-6'>
-        <PropertyMap property={property} />
+        <PropertyMap property={{ location: property.location }} />
       </div>
     </main>
   );

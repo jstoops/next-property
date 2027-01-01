@@ -70,7 +70,6 @@ flowchart TB
     pages["Pages (server components, app/)"]
     actions["Server actions (app/actions)"]
     auth["api/auth: NextAuth"]
-    api["api/properties: examples"]
     models["Mongoose models"]
   end
 
@@ -82,7 +81,7 @@ flowchart TB
   client -- "page requests" --> mw --> pages
   client -- "server actions" --> actions
   client --> auth <--> google
-  pages & actions & api & auth --> models --> db
+  pages & actions & auth --> models --> db
   actions -- "pictures" --> cloudinary
   map -- "address to position, and the map" --> mapbox
 ```
@@ -233,7 +232,7 @@ guessed here.
 | ID | Date | Decision | Why | What it means for the site | Status |
 |---|---|---|---|---|---|
 | DD-01 | Original | Next.js with server components and server actions | Not recorded | One app to build and host. Every action is a public address | In use |
-| DD-02 | Original | Two API routes for properties, besides the pages | As examples, "if reused by multiple apps" (commit `b1d19be`) | Nothing uses them | To be decided ([decision 4](maintenance-plan.md#decisions-for-the-maintainer)) |
+| DD-02 | Original | Two API routes for properties, besides the pages | As examples, "if reused by multiple apps" (commit `b1d19be`) | Nothing uses them | Removed 2027-01-01 |
 | DD-03 | Original | MongoDB with Mongoose | Not recorded | Rules for the data are in `models/`. They're checked when saving, but not by `findOneAndUpdate` | In use |
 | DD-04 | Original | Google is the only way to sign in, with NextAuth 4 | Not recorded | No passwords on the site. No account without Google | In use |
 | DD-05 | Original | Pictures are kept by Cloudinary, in the folder `propertypulse` | Not recorded | Its host must be allowed in `next.config.mjs` | In use |
@@ -247,3 +246,4 @@ guessed here.
 | DD-13 | 2026-12-31 | Mapbox finds the address as well as drawing the map | Google refuses without billing, and its geocoding doesn't accept a key that is limited to a website, so anyone could use the key in the page at the maintainer's cost | One key less. Only addresses in the US are looked up. No pin unless Mapbox is sure of the address. Its terms: only show the result on a Mapbox map, and don't store it | In use |
 | DD-14 | 2026-12-31 | Mongoose 9 | `npm audit` can only be clean with version 7 of the MongoDB driver, and Mongoose 8 asks for version 6 | No code changed: the site used nothing that was removed. The database tests start with a flag of Node.js, as the driver uses `import()` | In use |
 | DD-15 | 2027-01-01 | The home page is made for each request | So that a build needs no database, also in CI, and a change in the database shows at once | The home page reads the database on every visit, and is down when the database is | In use |
+| DD-16 | 2027-01-01 | A page gives each client component only the fields it uses | All that they're given is in the page's source, shown or not | A new field must be added in the page too, and in the list of the test | In use |

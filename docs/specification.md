@@ -112,7 +112,7 @@ The site doesn't do these today:
 
 What the site **must** do. Whether each is met isn't stated here, whichever it is: that's for the [security review](security-review.md), which isn't
 finished. The tests for them are [task 2 of the plan](maintenance-plan.md#2-security-review-and-fixes), and those for NFR-01 and
-NFR-02 are in [who may do what].
+NFR-02 are in [who may do what], and for NFR-03 in `__tests__/db/what-the-browser-gets.db.js`.
 
 | ID | Requirement | For |
 |---|---|---|
@@ -141,7 +141,7 @@ NFR-02 are in [who may do what].
 
 | ID | Requirement | For | How | Gap |
 |---|---|---|---|---|
-| NFR-40 | A change can only be merged when lint, tests and build pass, and coverage hasn't dropped | BR-06 | `npm run test:coverage` | The checks aren't required on `main` yet ([task 3](maintenance-plan.md#3-add-ci-and-lint)) |
+| NFR-40 | A change can only be merged when lint, tests and build pass, and coverage hasn't dropped | BR-06 | `npm run test:coverage` |  |
 | NFR-41 | A release is checked first against a real database, and by a person | BR-06 | [Releasing](runbook.md#releasing) | `npm run test:db`; no browser test yet ([task 4](maintenance-plan.md#4-test-against-a-real-mongodb)) |
 | NFR-42 | The packages and Node.js are supported versions without known weaknesses | BR-05, BR-06 | [Monthly package run](maintenance-plan.md#keep-the-packages-up-to-date) | [Task 1](maintenance-plan.md#1-update-the-packages-and-check-what-is-live) |
 | NFR-43 | Everything that differs between environments is a setting, not code | BR-06 | [Settings](runbook.md#settings) | |
