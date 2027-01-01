@@ -10,7 +10,7 @@ export const GET = async (request, { params }) => {
     if(!property) return new Response('Property not found', {status: 404});
 
     return new Response(property, {status: 200,});
-  } catch (error) {
+  } catch {
     return new Response('Something went wrong', {status: 500});
   }
 };

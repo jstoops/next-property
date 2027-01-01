@@ -1,6 +1,9 @@
 import PropertyAddForm from '@/components/PropertyAddForm';
 import { requireSessionUser } from '@/utils/requireSessionUser';
 
+// Made for each request: it reads the database, which isn't there during a build
+export const dynamic = 'force-dynamic';
+
 const AddPropertyPage = async () => {
   await requireSessionUser('/properties/add');
 

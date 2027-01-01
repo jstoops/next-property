@@ -4,10 +4,10 @@ import Property from '@/models/Property';
 import User from '@/models/User';
 import Message from '@/models/Message';
 import { getSessionUser } from '@/utils/getSessionUser';
-import SavedPropertiesPage from '@/app/properties/saved/page';
-import ProfilePage from '@/app/profile/page';
-import MessagesPage from '@/app/messages/page';
-import AddPropertyPage from '@/app/properties/add/page';
+import SavedPropertiesPage, { dynamic as saved } from '@/app/properties/saved/page';
+import ProfilePage, { dynamic as profile } from '@/app/profile/page';
+import MessagesPage, { dynamic as messages } from '@/app/messages/page';
+import AddPropertyPage, { dynamic as add } from '@/app/properties/add/page';
 import PropertyEditPage from '@/app/properties/[id]/edit/page';
 import {
   missingId,
@@ -79,6 +79,12 @@ describe('account pages', () => {
 
   afterEach(() => {
     console.log.mockRestore();
+  });
+
+  it('are made for each request, so that a build needs no database', () => {
+    [saved, profile, messages, add].forEach((dynamic) =>
+      expect(dynamic).toBe('force-dynamic')
+    );
   });
 
   it('lists saved properties and the empty state', async () => {

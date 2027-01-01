@@ -2,6 +2,9 @@ import PropertyCard from '@/components/PropertyCard';
 import User from '@/models/User';
 import { requireSessionUser } from '@/utils/requireSessionUser';
 
+// Made for each request: it reads the database, which isn't there during a build
+export const dynamic = 'force-dynamic';
+
 const SavedPropertiesPage = async () => {
   const { userId } = await requireSessionUser('/properties/saved');
 

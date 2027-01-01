@@ -8,7 +8,7 @@ production, rename "Unreleased" to its version, date and commit, and start a new
 
 ## Unreleased
 
-Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2](https://github.com/jstoops/next-property/pull/2). After that: [#6](https://github.com/jstoops/next-property/pull/6), [#7](https://github.com/jstoops/next-property/pull/7), [#8](https://github.com/jstoops/next-property/pull/8), [#9](https://github.com/jstoops/next-property/pull/9) and [#10](https://github.com/jstoops/next-property/pull/10).
+Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2](https://github.com/jstoops/next-property/pull/2). After that: [#6](https://github.com/jstoops/next-property/pull/6), [#7](https://github.com/jstoops/next-property/pull/7), [#8](https://github.com/jstoops/next-property/pull/8), [#9](https://github.com/jstoops/next-property/pull/9), [#10](https://github.com/jstoops/next-property/pull/10) and [#11](https://github.com/jstoops/next-property/pull/11).
 
 ### Before deploying
 
@@ -27,6 +27,8 @@ Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2
 
 ### Added
 
+- **CI** on every push: lint, unit tests, database tests, build and a package audit. **CodeQL** on pull requests, `main` and weekly. ([#11](https://github.com/jstoops/next-property/pull/11))
+- **Lint:** `npm run lint` is ESLint with the rules of Next.js, and what it found is fixed. ([#11](https://github.com/jstoops/next-property/pull/11))
 - **More database tests:** what is saved, search, lists, messages and accounts. ([#10](https://github.com/jstoops/next-property/pull/10))
 - **Database tests** of who may do what, for every action, page and route: `npm run test:db`. ([#7](https://github.com/jstoops/next-property/pull/7))
 - **Unit tests** for the pages, components, actions, API routes and models, with a minimum coverage of 100%.
@@ -43,6 +45,7 @@ Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2
 
 ### Changed
 
+- **The home page** is made for each visit, so a change in the database shows at once. Building the site needs no settings or database any more. ([#11](https://github.com/jstoops/next-property/pull/11))
 - **Only addresses in the US** are looked up, and a pin only shows when the address really matches. ([#9](https://github.com/jstoops/next-property/pull/9))
 - **The edit page** asks visitors to sign in, and only opens for the property's owner. ([#7](https://github.com/jstoops/next-property/pull/7))
 - **After signing in,** people return to the page they asked for. ([#7](https://github.com/jstoops/next-property/pull/7))

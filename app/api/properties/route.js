@@ -8,7 +8,7 @@ export const GET = async () => {
     const properties = await Property.find({});
 
     return new Response(properties, {status: 200,});
-  } catch (error) {
+  } catch {
     return new Response('Something went wrong', {status: 500});
   }
 };

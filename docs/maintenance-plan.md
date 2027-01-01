@@ -13,12 +13,12 @@ Checked 2026-12-31, after the update to Mongoose 9, with Node.js 24.
 
 | Check | Result |
 |---|---|
-| Unit tests (`npm run test:coverage`) | 151 pass |
+| Unit tests (`npm run test:coverage`) | 153 pass |
 | Coverage | 100% of statements, branches, functions and lines, which is also the minimum |
-| Lint (`npm run lint`) | not set up: ESLint isn't installed |
-| Build (`npm run build`) | works, but only with a database it can reach |
+| Lint (`npm run lint`) | clean, also of warnings |
+| Build (`npm run build`) | works, without settings or a database |
 | Packages (`npm audit`) | clean for the live site (`npm audit --omit=dev`). What's left comes with Jest, and isn't on the site |
-| CI | none |
+| CI | lint, unit tests, database tests, build, package audit and CodeQL, on every push or pull request |
 | Database tests (`npm run test:db`) | 121 pass: who may do what, what is saved, search and lists ([task 4](#4-test-against-a-real-mongodb)) |
 | Browser tests | none |
 
@@ -52,7 +52,7 @@ What there is to do, by priority. Parts of some tasks go together: see the [orde
 |---|---|---|
 | 1 | [Update the packages, and check what is live](#1-update-the-packages-and-check-what-is-live) | updated 2026-12-31, Mongoose 9 included; the check in Vercel to do |
 | 2 | [Security review and fixes](#2-security-review-and-fixes) | code reviewed 2026-12-24; who may do what fixed 2026-12-31; the other areas to do |
-| 3 | [Add CI and lint](#3-add-ci-and-lint) | to do |
+| 3 | [Add CI and lint](#3-add-ci-and-lint) | done 2027-01-01; requiring the checks on `main` to do |
 | 4 | [Test against a real MongoDB](#4-test-against-a-real-mongodb) | who may do what, saving, search and lists done 2026-12-31; the browser test to do |
 | 5 | [Fix the functionality issues](#5-fix-the-functionality-issues) | to do |
 | 6 | [Do the UAT script once](#6-do-the-uat-script-once) | to do; required before production |
@@ -65,7 +65,7 @@ Some tasks go together, so this is the order to do them in, one pull request for
 
 1. **Packages** (task 1): done.
 2. **Who may do what,** the first area of task 2, with the database tests of task 4: done, and Mongoose 9.
-3. **CI and lint** (task 3), with F-09, so that the build needs no database.
+3. **CI and lint** (task 3), with F-09, so that the build needs no database: done.
 4. **Private data, messages, input, uploads and browser protections,** the rest of task 2, with F-02 and F-05 to F-07.
 5. **The other functionality issues** (task 5): F-01 first, which is one character, and F-03.
 6. **The UAT script** (task 6), on the version that is live after that.
@@ -102,11 +102,20 @@ Then finish the parts that aren't code: secrets, settings and decisions, in [sec
 
 ### 3. Add CI and lint
 
-- **CI** on every push and on pull requests to `main`, like the [prostore](https://github.com/jstoops/prostore) project's: lint, `npm run test:coverage`,
-  build and `npm audit`. Add CodeQL.
-- **The build needs a database** for the home page (F-09). Fix that first, or give the job a MongoDB service.
-- **Lint:** install `eslint` and `eslint-config-next`, and use the ESLint command. `next lint` goes away in Next.js 16.
-- **For the maintainer:** a ruleset on `main` that requires these jobs and blocks force pushes and deletion.
+Done 2027-01-01 in [#11](https://github.com/jstoops/next-property/pull/11), in `.github/workflows/`:
+
+- **CI** (`ci.yml`), on every push and on pull requests to `main`: lint, unit tests with coverage, database tests with a MongoDB of its own, build, and
+  `npm audit` of what is on the site. It uses no secrets.
+- **CodeQL** (`codeql.yml`), on `main`, on pull requests to it, and weekly.
+- **Lint:** `npm run lint` is ESLint with the rules of Next.js, and fails on warnings too.
+- **Actions** are pinned to a commit. Look for newer ones in the [monthly run](#keep-the-packages-up-to-date).
+
+Still to do:
+
+- **For the maintainer:** the ruleset on `main` blocks force pushes and deletion. Its "Require status checks to pass" has an empty list, so it doesn't stop anything yet.
+  Once these have run on `main`, add: **Lint**, **Unit tests**, **Database tests**, **Build**, **Package audit**, **CodeQL (javascript-typescript)** and
+  **CodeQL (actions)**. Then "Require code scanning results" can be turned on, with CodeQL. Add "Require a pull request before merging" too. Code quality results come from
+  another GitHub product: leave that off.
 
 ### 4. Test against a real MongoDB
 
@@ -137,7 +146,7 @@ reproducing.
 | F-06 | A property id or page number that isn't valid shows the error page | Seen for `/properties/abc` and `page=0` | 404, and page 1 |
 | F-07 | The form says "up to 4 images", but takes any number | Read | Check it in the form and the action |
 | F-08 | When the database can't be reached, the error is only logged. Each page then waits 10 seconds before it fails | Seen while building | Let `connectDB` throw, and set `serverSelectionTimeoutMS` |
-| F-09 | The site can't be built without the database, because the home page is made then | Seen | Make it for each request, or load the properties in a part of the page that is |
+| F-09 | The site can't be built without the database, because the home page is made then | Seen | **Fixed:** the home page, and the pages that need someone signed in, are made for each request |
 | F-10 | On a phone, "Login or Register" in the ☰ menu did nothing, so nobody could sign in from there | Reported by the maintainer 2026-12-31, on the live site | **Fixed** in [#8](https://github.com/jstoops/next-property/pull/8): it does the same as the button on a wide screen |
 | F-11 | The map never shows: every property says "No location data found". Google refuses the lookups, as the project has no billing | Reported by the maintainer 2026-12-31, and seen on the live site | **Fixed** in [#9](https://github.com/jstoops/next-property/pull/9): Mapbox finds the address, and the page says whether it's the address or the map that is the problem ([DD-13](architecture.md#design-decision-log)) |
 
@@ -212,6 +221,7 @@ a date, or accept it and say why. Fix each with a test that fails without the fi
 - **Security patches:** `npm audit`, and GitHub's Dependabot alerts.
 - **Pinned versions:** `overrides` in `package.json` pins `postcss` (Next.js asks for an older one). A pin also blocks later fixes, so check each one every
   time, and remove those no longer needed.
+- **GitHub Actions:** the versions in `.github/workflows/`. Each is a commit, with its version in a comment.
 - **Versions:** `npm outdated`. Take minor and patch updates. Give each new major version its own pull request.
 - **Afterwards:** tests **and the build**, and the UAT steps for the service that the package talks to.
 
@@ -220,6 +230,7 @@ Behind by a major version on 2026-12-31:
 | Package | Now → latest | Note |
 |---|---|---|
 | `next` | 15.5 → 16.5 | 15.5 still gets fixes. First `await` all `params` and `searchParams` |
+| `eslint` | 9 → 10 | With Next.js 16: its rules for 15 need 9 |
 | `react-share`, `react-spinners`, `@testing-library/jest-dom` | see `npm outdated` | One at a time |
 
 `next-auth` 4 is still npm's `latest`. Version 5 has been a beta for a long time: wait.

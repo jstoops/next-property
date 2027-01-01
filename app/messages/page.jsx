@@ -4,6 +4,9 @@ import '@/models/Property';
 import { convertToSerializeableObject } from '@/utils/convertToObject';
 import { requireSessionUser } from '@/utils/requireSessionUser';
 
+// Made for each request: it reads the database, which isn't there during a build
+export const dynamic = 'force-dynamic';
+
 const MessagesPage = async () => {
   const { userId } = await requireSessionUser('/messages');
 

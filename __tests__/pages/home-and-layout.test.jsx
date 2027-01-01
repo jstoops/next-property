@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import HomePage from '@/app/page';
+import HomePage, { dynamic } from '@/app/page';
 import MainLayout, { metadata } from '@/app/layout';
 
 jest.mock('@/components/Hero', () => () => <section>Hero section</section>);
@@ -25,6 +25,10 @@ describe('home page and layout', () => {
     expect(screen.getByText('Info section')).toBeInTheDocument();
     expect(screen.getByText('Featured section')).toBeInTheDocument();
     expect(screen.getByText('Recent section')).toBeInTheDocument();
+  });
+
+  it('is made for each request, so that a build needs no database', () => {
+    expect(dynamic).toBe('force-dynamic');
   });
 
   it('publishes site metadata and wraps the page shell', () => {
