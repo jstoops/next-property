@@ -33,12 +33,12 @@ Last updated 2026-12-31.
 - 153 unit tests pass with 100% coverage, and 121 database tests. The build needs no settings or database.
 - Vercel deploys every push: a preview for a branch, and the site itself for `main`. **So merging is releasing.** Previews worked on
   2026-12-24.
-- **CI, CodeQL and lint** are on the branch `claude/cool-allen-27t69w`, not merged yet.
+- **CI, CodeQL and lint** are in #11.
 - The [UAT script](uat-script.md) has never been done.
 
 ## What to do next
 
-1. **Merge CI and lint,** then make the checks required on `main` ([task 3](maintenance-plan.md#3-add-ci-and-lint)).
+1. **Merge CI and lint** (#11), if that isn't done, then make the checks required on `main` ([task 3](maintenance-plan.md#3-add-ci-and-lint)).
 2. **[Private data](maintenance-plan.md#2-security-review-and-fixes),** the next area of the security fixes. Answer [decision 4](maintenance-plan.md#decisions-for-the-maintainer) first.
 
 What comes after is in the plan's [order of work](maintenance-plan.md#order-of-work).

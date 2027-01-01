@@ -102,7 +102,7 @@ Then finish the parts that aren't code: secrets, settings and decisions, in [sec
 
 ### 3. Add CI and lint
 
-Done 2027-01-01, in `.github/workflows/`:
+Done 2027-01-01 in [#11](https://github.com/jstoops/next-property/pull/11), in `.github/workflows/`:
 
 - **CI** (`ci.yml`), on every push and on pull requests to `main`: lint, unit tests with coverage, database tests with a MongoDB of its own, build, and
   `npm audit` of what is on the site. It uses no secrets.
