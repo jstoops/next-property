@@ -220,8 +220,7 @@ flowchart TB
   fn --> db & cloudinary & google
 ```
 
-The home page is made when the site is **built**, so building needs the database. After a property is added, changed or
-deleted, `revalidatePath` makes it again.
+The pages that read the database are made for each request, so building needs no database.
 
 ## Design decision log
 
@@ -247,3 +246,4 @@ guessed here.
 | DD-12 | 2026-12-31 | Database tests are apart from the unit tests, and only run against a MongoDB on the same computer | They need a database, and must never touch a hosted one | `npm run test:db` with `TEST_MONGO_URI` | In use |
 | DD-13 | 2026-12-31 | Mapbox finds the address as well as drawing the map | Google refuses without billing, and its geocoding doesn't accept a key that is limited to a website, so anyone could use the key in the page at the maintainer's cost | One key less. Only addresses in the US are looked up. No pin unless Mapbox is sure of the address. Its terms: only show the result on a Mapbox map, and don't store it | In use |
 | DD-14 | 2026-12-31 | Mongoose 9 | `npm audit` can only be clean with version 7 of the MongoDB driver, and Mongoose 8 asks for version 6 | No code changed: the site used nothing that was removed. The database tests start with a flag of Node.js, as the driver uses `import()` | In use |
+| DD-15 | 2027-01-01 | The home page is made for each request | So that a build needs no database, also in CI, and a change in the database shows at once | The home page reads the database on every visit, and is down when the database is | In use |

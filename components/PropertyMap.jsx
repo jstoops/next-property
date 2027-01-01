@@ -28,7 +28,7 @@ const PropertyMap = ({ property }) => {
     };
 
     fetchCoords();
-  }, []);
+  }, [property.location]);
 
   const handleMapError = ({ error }) => {
     console.error(error);

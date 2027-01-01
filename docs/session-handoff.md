@@ -29,18 +29,17 @@ Last updated 2026-12-31.
 - **Signing in from the phone menu** is fixed in #8.
 - **On the live site, the maintainer tried** signing in, adding a property with a photo and editing it on 2026-12-31: they work. The map didn't: Mapbox now finds
   the address too, instead of Google (#9). The maintainer checked that on the live site: it works.
-- **Mongoose 9** and more database tests are in #10. `npm audit` is then clean for the live site.
-- 151 unit tests pass with 100% coverage, and 121 database tests. The build works when it can reach a database.
+- **Mongoose 9** and more database tests came with #10. `npm audit` is clean for the live site.
+- 153 unit tests pass with 100% coverage, and 121 database tests. The build needs no settings or database.
 - Vercel deploys every push: a preview for a branch, and the site itself for `main`. **So merging is releasing.** Previews worked on
   2026-12-24.
-- There is no CI, and lint isn't set up.
+- **CI, CodeQL and lint** are on the branch `claude/cool-allen-27t69w`, not merged yet.
 - The [UAT script](uat-script.md) has never been done.
 
 ## What to do next
 
-1. **Merge Mongoose 9** (#10), if that isn't done, and check the site after it deploys: properties, search, signing in, messages, and adding and editing a property.
-2. **[CI and lint](maintenance-plan.md#3-add-ci-and-lint),** with a MongoDB for the database tests, and F-09.
-3. **[Private data](maintenance-plan.md#2-security-review-and-fixes),** the next area of the security fixes. Answer [decision 4](maintenance-plan.md#decisions-for-the-maintainer) first.
+1. **Merge CI and lint,** then make the checks required on `main` ([task 3](maintenance-plan.md#3-add-ci-and-lint)).
+2. **[Private data](maintenance-plan.md#2-security-review-and-fixes),** the next area of the security fixes. Answer [decision 4](maintenance-plan.md#decisions-for-the-maintainer) first.
 
 What comes after is in the plan's [order of work](maintenance-plan.md#order-of-work).
 
@@ -76,10 +75,9 @@ npm test                  # all unit tests
 npm test -- messages      # files whose name has "messages"
 npm run test:coverage     # fails under 100%
 npm run test:db           # needs TEST_MONGO_URI, e.g. mongodb://127.0.0.1:27017
-npm run build             # needs MONGO_URI, and the database running
+npm run lint              # fails on warnings too
+npm run build             # needs no settings or database
 ```
-
-`npm run lint` doesn't work until [task 3](maintenance-plan.md#3-add-ci-and-lint).
 
 ## In a cloud session
 
@@ -110,7 +108,8 @@ npm run build             # needs MONGO_URI, and the database running
 - **`findOneAndUpdate` doesn't check the model's rules** unless `runValidators` is set.
 - **A linked record can be gone.** `populate` then gives `null`, as with a message about a deleted property.
 - **`convertToSerializeableObject` only handles the first level,** and changes the object it's given.
-- **The home page is made when the site is built,** and again when an action calls `revalidatePath('/', 'layout')`. A change made in the database doesn't show by itself.
+- **A page that reads the database and has no `[id]` or `searchParams`** needs `export const dynamic = 'force-dynamic'`. Otherwise Next.js makes it during the build, where there
+  is no database.
 - **`next.config.mjs` only allows pictures from Google and Cloudinary.**
 
 ## Before ending a session

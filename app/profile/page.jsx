@@ -5,6 +5,9 @@ import profileDefault from '@/assets/images/profile.png';
 import ProfileProperties from '@/components/ProfileProperties';
 import { convertToSerializeableObject } from '@/utils/convertToObject';
 
+// Made for each request: it reads the database, which isn't there during a build
+export const dynamic = 'force-dynamic';
+
 const ProfilePage = async () => {
   const sessionUser = await requireSessionUser('/profile');
 

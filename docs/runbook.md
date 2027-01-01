@@ -35,7 +35,7 @@ it, and changing it needs a new build.
 
 | Setting | What it is | Needed |
 |---|---|---|
-| `MONGO_URI` | the database, with its password | yes, also to build |
+| `MONGO_URI` | the database, with its password | yes |
 | `NEXTAUTH_SECRET` | encrypts the sessions; anyone who has it can sign in as anyone | yes |
 | `NEXTAUTH_URL`, `NEXTAUTH_URL_INTERNAL` | the site's address. Vercel sets it by itself † | in development: `http://localhost:3000` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | sign-in with Google | yes |
@@ -51,12 +51,12 @@ it, and changing it needs a new build.
 
 **Before:**
 
-1. `npm run test:coverage`, `npm run test:db` and `npm run build` pass, and CI once there is one.
+1. `npm run test:coverage`, `npm run test:db` and `npm run build`, which CI also runs, all pass.
 2. **The same commit is on the QA site, and the [UAT script](uat-script.md) is approved for it.** It's the only test of the real database, Google, Cloudinary and the map.
 3. The [security review](security-review.md) is done, and nothing critical or high is open.
 4. Read "Before deploying" in the [release notes](release-notes.md), if there is one, and do what it says.
 
-**Deploy:** merge to `main`. Vercel builds and deploys it, also after a change of documents alone. Check that it worked: a failed deployment leaves the old version live. The build reads the database, so that must be up.
+**Deploy:** merge to `main`. Vercel builds and deploys it, also after a change of documents alone. Check that it worked: a failed deployment leaves the old version live. The build doesn't need the database, so it can't show that the database works: look at the home page.
 
 **After:** in Vercel, the live deployment has the right commit. The home page shows properties, a property's page shows its map, and signing in works. **Log** the release,
 and rename "Unreleased" in the release notes.
@@ -124,7 +124,6 @@ See [Regular maintenance](maintenance-plan.md#regular-maintenance) in the plan.
 
 | Problem | Cause | Fix |
 |---|---|---|
-| The build stops at `/` with `buffering timed out after 10000ms` | it can't reach the database (F-09) | set `MONGO_URI`, or let Vercel's addresses in at MongoDB |
 | Every page takes 10 seconds and fails | the database can't be reached (F-08). "MongoServerSelectionError" is in the log | MongoDB's status and network access |
 | "Something Went Wrong" after Add Property | the pictures are more than 1 MB together (F-02): `Body exceeded 1 MB limit` in the log | smaller pictures, until it's fixed |
 | Messages doesn't open for one person | a message about a deleted property (F-03) | delete that message |
