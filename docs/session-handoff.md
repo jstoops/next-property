@@ -30,7 +30,7 @@ Last updated 2027-01-01.
 - **On the live site, the maintainer tried** signing in, adding a property with a photo and editing it on 2026-12-31: they work. The map didn't: Mapbox now finds
   the address too, instead of Google (#9). The maintainer checked that on the live site: it works.
 - **Mongoose 9** and more database tests came with #10. `npm audit` is clean for the live site.
-- **Private data:** pages send the browser only what it uses, and the example API routes are gone. On the branch `claude/cool-allen-27t69w`, not merged yet.
+- **Private data:** pages send the browser only what it uses, and the example API routes are gone. In #12.
 - 148 unit tests pass with 100% coverage, and 122 database tests. The build needs no settings or database.
 - Vercel deploys every push: a preview for a branch, and the site itself for `main`. **So merging is releasing.** Previews worked on
   2026-12-24.
@@ -39,7 +39,7 @@ Last updated 2027-01-01.
 
 ## What to do next
 
-1. **Merge the private data fixes,** and check a property's page, the profile and the messages on the live site.
+1. **Merge the private data fixes** (#12), if that isn't done, and check a property's page, the profile and the messages on the live site.
 2. **[Messages](maintenance-plan.md#2-security-review-and-fixes),** the next area of the security fixes, with F-12.
 
 What comes after is in the plan's [order of work](maintenance-plan.md#order-of-work).
@@ -56,7 +56,7 @@ What comes after is in the plan's [order of work](maintenance-plan.md#order-of-w
 
 The same as the maintainer's other sites:
 
-- **One area per pull request,** on its own branch from the latest `main`. Open one only when asked. The maintainer reviews
+- **One area per pull request,** on its own branch from the latest `main`. Open it, with its release notes entry, when the work is ready. The maintainer reviews
   and merges.
 - **Pull requests say** what changed, the bugs found, how the tests were checked against the old code, and changes in
   behaviour.

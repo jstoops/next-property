@@ -8,7 +8,7 @@ production, rename "Unreleased" to its version, date and commit, and start a new
 
 ## Unreleased
 
-Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2](https://github.com/jstoops/next-property/pull/2). After that: [#6](https://github.com/jstoops/next-property/pull/6), [#7](https://github.com/jstoops/next-property/pull/7), [#8](https://github.com/jstoops/next-property/pull/8), [#9](https://github.com/jstoops/next-property/pull/9), [#10](https://github.com/jstoops/next-property/pull/10) and [#11](https://github.com/jstoops/next-property/pull/11).
+Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2](https://github.com/jstoops/next-property/pull/2). After that: [#6](https://github.com/jstoops/next-property/pull/6), [#7](https://github.com/jstoops/next-property/pull/7), [#8](https://github.com/jstoops/next-property/pull/8), [#9](https://github.com/jstoops/next-property/pull/9), [#10](https://github.com/jstoops/next-property/pull/10), [#11](https://github.com/jstoops/next-property/pull/11) and [#12](https://github.com/jstoops/next-property/pull/12).
 
 ### Before deploying
 
@@ -17,6 +17,8 @@ Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2
 
 ### Security
 
+- **Private data:** each page sends the browser only the data that it uses, and a test lists it for every page. ([#12](https://github.com/jstoops/next-property/pull/12))
+- **Removed:** the example API routes `/api/properties` and `/api/properties/[id]`, which nothing used. ([#12](https://github.com/jstoops/next-property/pull/12))
 - **Mongoose 8 → 9,** with the MongoDB driver 6.22 → 7.10. `npm audit` is now clean for the live site. ([#10](https://github.com/jstoops/next-property/pull/10))
 - **Who may do what:** every action and every page that needs someone signed in checks for itself who is asking and what is theirs. Actions only take ids
   as text, and a property is changed only together with the check of its owner. ([#7](https://github.com/jstoops/next-property/pull/7))
