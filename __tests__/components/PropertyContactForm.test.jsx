@@ -43,7 +43,7 @@ describe('PropertyContactForm', () => {
     render(<PropertyContactForm property={sampleProperty} />);
 
     expect(screen.getByDisplayValue('prop1')).toBeInTheDocument();
-    expect(screen.getByDisplayValue('user-2')).toBeInTheDocument();
+    expect(screen.queryByDisplayValue('user-2')).not.toBeInTheDocument();
 
     await user.type(screen.getByLabelText('Name:'), 'Grace Hopper');
     await user.type(screen.getByLabelText('Email:'), 'grace@example.com');
@@ -60,16 +60,18 @@ describe('PropertyContactForm', () => {
     expect(toast.success).toHaveBeenCalledWith('Message sent successfully');
   });
 
-  it('shows an error toast when the message is rejected', async () => {
+  it('shows an error toast and keeps what was typed when the message is rejected', async () => {
     const user = userEvent.setup();
     useSession.mockReturnValue({ data: { user: { id: 'user-1' } } });
     addMessage.mockResolvedValue({
       error: 'You can not send a message to yourself',
+      values: { name: 'Ada', email: 'ada@example.com', message: 'Hi' },
     });
 
     render(<PropertyContactForm property={sampleProperty} />);
     await user.type(screen.getByLabelText('Name:'), 'Ada');
     await user.type(screen.getByLabelText('Email:'), 'ada@example.com');
+    await user.type(screen.getByLabelText('Message:'), 'Hi');
     await user.click(screen.getByRole('button', { name: 'Send Message' }));
 
     await waitFor(() => {
@@ -80,5 +82,7 @@ describe('PropertyContactForm', () => {
     expect(
       screen.getByRole('heading', { name: 'Contact Property Manager' })
     ).toBeInTheDocument();
+    expect(screen.getByLabelText('Name:')).toHaveValue('Ada');
+    expect(screen.getByLabelText('Message:')).toHaveValue('Hi');
   });
 });

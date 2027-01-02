@@ -87,14 +87,14 @@ In the **renter's** browser.
 | 13 | P1 | Sign in with the second Google account, and open the test property | There is a form **Contact Property Manager**, and no way to edit the property | ☐ | ☐ |
 | 14 | P1 | Select **Bookmark Property**, and open **Saved Properties**. Then remove the bookmark, and look again | It's in the list, and then it's gone | ☐ | ☐ |
 | 15 | P1 | Send a message with your name, an email, a phone number and a text | A message says that it was sent | ☐ | ☐ |
-| 16 | P1 | In the owner's browser, reload the page and select the bell | The bell shows 1. The message is there, marked New, as it was typed | ☐ | ☐ |
+| 16 | P1 | In the owner's browser, reload the page and select the bell | The bell shows 1. The message is there, marked New, as it was typed, with the name | ☐ | ☐ |
 | 17 | P1 | Select **Mark As Read**, then **Mark As New**. Then delete the message | The number goes to 0 and back to 1. After deleting, it's gone, also after reloading | ☐ | ☐ |
 
 ## 4. Delete it
 
 | # | P1 | What to do | What should happen | Pass | Fail |
 |---|---|---|---|---|---|
-| 18 | P1 | As the renter, send another message. As the owner, delete the test property from the profile and confirm. Then open the messages | The property is gone from the profile and from Properties. The messages page still opens | ☐ | ☐ |
+| 18 | P1 | As the renter, send another message. As the owner, delete the test property from the profile and confirm. Then open the messages | The property is gone from the profile and from Properties. The messages page still opens, and the message says "Deleted property" | ☐ | ☐ |
 | 19 |  | Open the test property's old address, and then `/properties/abc` | Both say that the property wasn't found | ☐ | ☐ |
 
 ## 5. Other browsers and a phone

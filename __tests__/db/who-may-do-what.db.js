@@ -205,7 +205,6 @@ const rules = {
       action('addMessage')(
         {},
         buildForm({
-          recipient: ids.owner,
           property: ids.property,
           name: 'A name',
           email: 'a@example.com',

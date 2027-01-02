@@ -148,8 +148,8 @@ erDiagram
   }
 ```
 
-MongoDB doesn't enforce the links: deleting a property leaves its messages and bookmarks behind
-([F-03](maintenance-plan.md#5-fix-the-functionality-issues)). The only index besides `_id` is on `User.email`.
+MongoDB doesn't enforce the links: deleting a property leaves its messages and bookmarks behind.
+Messages then show "Deleted property" (DD-17). The only index besides `_id` is on `User.email`.
 
 ### Signing in
 
@@ -247,3 +247,5 @@ guessed here.
 | DD-14 | 2026-12-31 | Mongoose 9 | `npm audit` can only be clean with version 7 of the MongoDB driver, and Mongoose 8 asks for version 6 | No code changed: the site used nothing that was removed. The database tests start with a flag of Node.js, as the driver uses `import()` | In use |
 | DD-15 | 2027-01-01 | The home page is made for each request | So that a build needs no database, also in CI, and a change in the database shows at once | The home page reads the database on every visit, and is down when the database is | In use |
 | DD-16 | 2027-01-01 | A page gives each client component only the fields it uses | All that they're given is in the page's source, shown or not | A new field must be added in the page too, and in the list of the test | In use |
+| DD-17 | 2027-01-02 | Messages are kept when their property is deleted | So that nobody loses a conversation | They show "Deleted property" | In use |
+| DD-18 | 2027-01-02 | 10 messages an hour for each person, counted on their account | One step in the database, so sending many at once doesn't get around it, and no other service is needed | The account keeps the times of its last 10 messages. Someone with more accounts can send more | In use |

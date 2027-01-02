@@ -1,7 +1,34 @@
 'use server';
 import connectDB from '@/config/database';
 import Message from '@/models/Message';
+import Property from '@/models/Property';
+import User from '@/models/User';
+import { checkMessage } from '@/utils/checkMessage';
 import { getSessionUser } from '@/utils/getSessionUser';
+import { isId } from '@/utils/isId';
+
+const MOST_AN_HOUR = 10;
+
+// Notes the time of this message, unless the last ones were all within the hour.
+// The check and the note are one step, so sending many at once doesn't help.
+const maySend = async (userId) => {
+  const now = new Date();
+  const anHourAgo = new Date(now - 60 * 60 * 1000);
+
+  const { matchedCount } = await User.updateOne(
+    {
+      _id: userId,
+      [`messagesSentAt.${MOST_AN_HOUR - 1}`]: { $not: { $gt: anHourAgo } },
+    },
+    {
+      $push: {
+        messagesSentAt: { $each: [now], $position: 0, $slice: MOST_AN_HOUR },
+      },
+    }
+  );
+
+  return matchedCount === 1;
+};
 
 async function addMessage(previousState, formData) {
   await connectDB();
@@ -12,25 +39,38 @@ async function addMessage(previousState, formData) {
     return { error: 'You must be logged in to send a message' };
   }
 
-  const { user } = sessionUser;
+  const { userId } = sessionUser;
+  const { values, error } = checkMessage(formData);
 
-  const recipient = formData.get('recipient');
+  // With what was typed, so that the form can keep it
+  const refuse = (error) => ({ error, values });
 
-  if (user.id === recipient) {
-    return { error: 'You can not send a message to yourself' };
+  if (error) return refuse(error);
+
+  const propertyId = formData.get('property');
+  const property = isId(propertyId)
+    ? await Property.findById(propertyId, 'owner').lean()
+    : null;
+
+  if (!property) return refuse('This property is no longer listed');
+
+  if (property.owner.toString() === userId) {
+    return refuse('You can not send a message to yourself');
   }
 
-  const newMessage = new Message({
-    sender: user.id,
-    recipient,
-    property: formData.get('property'),
-    name: formData.get('name'),
-    email: formData.get('email'),
-    phone: formData.get('phone'),
-    body: formData.get('message'),
-  });
+  if (!(await maySend(userId))) {
+    return refuse('You have sent a lot of messages. Try again in an hour');
+  }
 
-  await newMessage.save();
+  await Message.create({
+    sender: userId,
+    recipient: property.owner,
+    property: property._id,
+    name: values.name,
+    email: values.email,
+    phone: values.phone,
+    body: values.message,
+  });
 
   return { submitted: true };
 }

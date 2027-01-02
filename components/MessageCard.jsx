@@ -25,6 +25,12 @@ const MessageCard = ({ message }) => {
     toast.success('Message Deleted');
   };
 
+  // Only the address, whatever else is in it
+  const mailTo = `mailto:${message.email
+    .split('@')
+    .map(encodeURIComponent)
+    .join('@')}`;
+
   if (isDeleted) {
     return <p>Deleted message</p>;
   }
@@ -38,14 +44,17 @@ const MessageCard = ({ message }) => {
       )}
       <h2 className='text-xl mb-4'>
         <span className='font-bold'>Property Inquiry:</span>{' '}
-        {message.property.name}
+        {message.property?.name ?? 'Deleted property'}
       </h2>
-      <p className='text-gray-700'>{message.body}</p>
+      <p className='text-gray-700 whitespace-pre-line break-words'>{message.body}</p>
 
       <ul className='mt-4'>
         <li>
+          <strong>From:</strong> {message.name}
+        </li>
+        <li>
           <strong>Reply Email:</strong>{' '}
-          <a href={`mailto:${message.email}`} className='text-blue-500'>
+          <a href={mailTo} className='text-blue-500'>
             {message.email}
           </a>
         </li>
