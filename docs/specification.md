@@ -92,8 +92,8 @@ The site doesn't do these today:
 
 | ID | Requirement | For | Tested by | Gap |
 |---|---|---|---|---|
-| FR-30 | A signed-in person can send the owner a message with their name, email, phone and text, but not to themselves | BR-03 | [messages]: “saves a message for another user”<br>[messages]: “rejects a message sent to yourself”<br>UAT 15 | |
-| FR-31 | The owner sees their messages, unread ones first | BR-03 | [account]: “puts unread messages ahead of read messages”<br>UAT 16 | F-03 |
+| FR-30 | A signed-in person can send the owner a message with their name, email, phone and text, but not to themselves | BR-03 | [messages]: “saves a message for the owner of the property”<br>[messages]: “rejects a message sent to yourself”<br>UAT 15 | |
+| FR-31 | The owner sees their messages, unread ones first | BR-03 | [account]: “puts unread messages ahead of read messages”<br>UAT 16, 18 | |
 | FR-32 | The number of unread messages shows at the top of every page | BR-03 | [static]: “loads and displays the unread count for a signed-in user”<br>UAT 16, 17 | |
 | FR-33 | The owner can mark a message as read or new, and delete it | BR-03 | [message card]: “marks an unread message as read and back to new”<br>[messages]: “deletes a message owned by the recipient”<br>UAT 17 | |
 

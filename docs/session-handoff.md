@@ -31,8 +31,9 @@ Last updated 2027-01-02.
   the address too, instead of Google (#9). The maintainer checked that on the live site: it works.
 - **Mongoose 9** and more database tests came with #10. `npm audit` is clean for the live site.
 - **Private data:** pages send the browser only what it uses, and the example API routes are gone, in #12. The maintainer checked it on the live site: it works.
-- **Sharing by email** opens in a new tab, in #13.
-- 149 unit tests pass with 100% coverage, and 122 database tests. The build needs no settings or database.
+- **Sharing by email** opens in a new tab, in #13. The maintainer checked it, also on a phone: it works.
+- **Messages** go to the property's owner, are checked and limited, and stay when the property is deleted, in #14.
+- 177 unit tests pass with 100% coverage, and 134 database tests. The build needs no settings or database.
 - Vercel deploys every push: a preview for a branch, and the site itself for `main`. **So merging is releasing.** Previews worked on
   2026-12-24.
 - **CI, CodeQL and lint** came with #11. `main` only takes pull requests that pass them.
@@ -40,8 +41,8 @@ Last updated 2027-01-02.
 
 ## What to do next
 
-1. **Merge sharing by email** (#13), if that isn't done, and try it on the live site.
-2. **[Messages](maintenance-plan.md#2-security-review-and-fixes),** the next area of the security fixes, with F-12.
+1. **Merge messages** (#14), if that isn't done, and try it on the live site with two accounts.
+2. **[Input](maintenance-plan.md#2-security-review-and-fixes),** the next area of the security fixes, with F-05 and F-06.
 
 What comes after is in the plan's [order of work](maintenance-plan.md#order-of-work).
 
@@ -51,7 +52,7 @@ What comes after is in the plan's [order of work](maintenance-plan.md#order-of-w
 - Check that the newest commit of `main` is live in Vercel, after each merge.
 - Go through [the settings](security-review.md#4-settings-outside-the-code): Vercel, MongoDB, Google Cloud, Cloudinary, Mapbox and GitHub.
 - Limit the Mapbox token to the site's address. Remove the Google geocoding key from Vercel and Google Cloud.
-- Answer the [decisions](maintenance-plan.md#decisions-for-the-maintainer), first 1 and 2, then 3.
+- Answer the [decisions](maintenance-plan.md#decisions-for-the-maintainer), first 1 and 2.
 
 ## Workflow
 

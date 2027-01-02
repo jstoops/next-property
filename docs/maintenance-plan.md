@@ -13,13 +13,13 @@ Checked 2026-12-31, after the update to Mongoose 9, with Node.js 24.
 
 | Check | Result |
 |---|---|
-| Unit tests (`npm run test:coverage`) | 149 pass |
+| Unit tests (`npm run test:coverage`) | 177 pass |
 | Coverage | 100% of statements, branches, functions and lines, which is also the minimum |
 | Lint (`npm run lint`) | clean, also of warnings |
 | Build (`npm run build`) | works, without settings or a database |
 | Packages (`npm audit`) | clean for the live site (`npm audit --omit=dev`). What's left comes with Jest, and isn't on the site |
 | CI | lint, unit tests, database tests, build, package audit and CodeQL, on every push or pull request |
-| Database tests (`npm run test:db`) | 122 pass: who may do what, what the browser gets, what is saved, search and lists ([task 4](#4-test-against-a-real-mongodb)) |
+| Database tests (`npm run test:db`) | 134 pass: who may do what, what the browser gets, messages, what is saved, search and lists ([task 4](#4-test-against-a-real-mongodb)) |
 | Browser tests | none |
 
 **100% coverage doesn't mean that it works.** It means that every line ran in a test. MongoDB, NextAuth and Next.js are replaced by stand-ins, and
@@ -51,7 +51,7 @@ What there is to do, by priority. Parts of some tasks go together: see the [orde
 | # | Task | State |
 |---|---|---|
 | 1 | [Update the packages, and check what is live](#1-update-the-packages-and-check-what-is-live) | updated 2026-12-31, Mongoose 9 included; the check in Vercel to do |
-| 2 | [Security review and fixes](#2-security-review-and-fixes) | code reviewed 2026-12-24; who may do what fixed 2026-12-31, and private data 2027-01-01; the other areas to do |
+| 2 | [Security review and fixes](#2-security-review-and-fixes) | code reviewed 2026-12-24; who may do what fixed 2026-12-31, private data 2027-01-01, and messages 2027-01-02; the other areas to do |
 | 3 | [Add CI and lint](#3-add-ci-and-lint) | done 2027-01-01, and required on `main` |
 | 4 | [Test against a real MongoDB](#4-test-against-a-real-mongodb) | who may do what, saving, search and lists done 2026-12-31; the browser test to do |
 | 5 | [Fix the functionality issues](#5-fix-the-functionality-issues) | to do |
@@ -66,8 +66,8 @@ Some tasks go together, so this is the order to do them in, one pull request for
 1. **Packages** (task 1): done.
 2. **Who may do what,** the first area of task 2, with the database tests of task 4: done, and Mongoose 9.
 3. **CI and lint** (task 3), with F-09, so that the build needs no database: done.
-4. **Private data** (task 2): done. **Messages, input, uploads and browser protections,** the rest of task 2, with F-02 and F-05 to F-07.
-5. **The other functionality issues** (task 5): F-01 first, which is one character, and F-03.
+4. **Private data and messages** (task 2): done. **Input, uploads and browser protections,** the rest of task 2, with F-02 and F-05 to F-07.
+5. **The other functionality issues** (task 5): F-01 first, which is one character.
 6. **The UAT script** (task 6), on the version that is live after that.
 7. **Clean up** (task 7). Task 8 can be done at any time.
 
@@ -92,8 +92,8 @@ Work through these areas, one pull request each. Each is done when its tests pas
 | Area | What the tests must show |
 |---|---|
 | Who may do what | For **every** server action, route and page: a visitor, a renter, the owner and another owner each get exactly what the [specification](specification.md#security) says. Make the list from the code, so a new action without a test fails. **Done 2026-12-31:** `__tests__/db/who-may-do-what.db.js` |
-| Private data | What each page and route sends to the browser, compared with what it shows. **Done 2027-01-01:** `__tests__/db/what-the-browser-gets.db.js`. The owner's id in the contact form goes with the next area |
-| Messages | Who gets one, about what, and how many |
+| Private data | What each page and route sends to the browser, compared with what it shows. **Done 2027-01-01:** `__tests__/db/what-the-browser-gets.db.js`. |
+| Messages | Who gets one, about what, and how many. **Done 2027-01-02:** `__tests__/db/messages.db.js` |
 | Input | Types, ids, lengths and ranges for everything that is stored, searched or in an address |
 | Uploads | Who may upload, what, and how much |
 | Browser protections | Security headers, and limits on the keys that the browser sees |
@@ -124,7 +124,7 @@ added to it. Code quality results come from another GitHub product: leave that o
 |---|---|---|---|
 | 1 | Who may do what | The table of task 2, with a real database | |
 | 2 | Adding and editing a property | The form and the action apart, and what's saved | Both together |
-| 2 | Messages | The expected path | A deleted property or sender |
+| 2 | Messages | Who gets them, what is refused, how many, and a deleted property or sender | |
 | 3 | Search and pages | The results, with a real database | Odd input |
 
 ### 5. Fix the functionality issues
@@ -136,7 +136,7 @@ reproducing.
 |---|---|---|---|
 | F-01 | Saving the edit form **erases the contact name**, even when nothing was changed: the field is called `seller_info.name.`, with a dot too many | Seen | Remove the dot in `PropertyEditForm.jsx`. Test the form with the action |
 | F-02 | Adding a property fails when its pictures are more than 1 MB together, as most photos are. The error page shows, and everything typed is lost | Seen with 1.5 MB | Upload from the browser straight to Cloudinary, with a signature from the server. Raising `serverActions.bodySizeLimit` helps only up to Vercel's own limit |
-| F-03 | After a property is deleted, the owner's **Messages page doesn't open** if there was a message about it | Seen | Show "Deleted property", and decide what happens to its messages ([decision 3](#decisions-for-the-maintainer)) |
+| F-03 | After a property is deleted, the owner's **Messages page doesn't open** if there was a message about it | Seen | **Fixed** in [#14](https://github.com/jstoops/next-property/pull/14): it shows "Deleted property", and the messages are kept |
 | F-04 | Searching for the type "Cabin or Cottage" finds nothing: it's saved as `CabinOrCottage`, and searched as `Cabin Or Cottage`. "Loft" can be searched for, but not chosen for a property | Seen; Loft read | One list of types for the three forms |
 | F-05 | Searching for text with `(`, `[`, `*` or `+` can show the error page. With `&` or `#`, the rest of the text is lost | Seen for `(` and `&` | Escape the text before it's used as a pattern, and use `encodeURIComponent` in the form |
 | F-06 | A property id or page number that isn't valid shows the error page | Seen for `/properties/abc` and `page=0` | 404, and page 1 |
@@ -145,7 +145,7 @@ reproducing.
 | F-09 | The site can't be built without the database, because the home page is made then | Seen | **Fixed:** the home page, and the pages that need someone signed in, are made for each request |
 | F-10 | On a phone, "Login or Register" in the ☰ menu did nothing, so nobody could sign in from there | Reported by the maintainer 2026-12-31, on the live site | **Fixed** in [#8](https://github.com/jstoops/next-property/pull/8): it does the same as the button on a wide screen |
 | F-11 | The map never shows: every property says "No location data found". Google refuses the lookups, as the project has no billing | Reported by the maintainer 2026-12-31, and seen on the live site | **Fixed** in [#9](https://github.com/jstoops/next-property/pull/9): Mapbox finds the address, and the page says whether it's the address or the map that is the problem ([DD-13](architecture.md#design-decision-log)) |
-| F-12 | A message doesn't show the name of who sent it, though the form asks for it | Read | Show it on the card, and send it to the page |
+| F-12 | A message doesn't show the name of who sent it, though the form asks for it | Read | **Fixed** in [#14](https://github.com/jstoops/next-property/pull/14) |
 | F-13 | Sharing by email with web mail, such as Gmail, replaces the property's page. The email has the address twice | Reported by the maintainer 2027-01-02 on the live site, and seen in a browser | **Fixed** in [#13](https://github.com/jstoops/next-property/pull/13): a link that opens a new tab |
 
 ### 6. Do the UAT script once
@@ -252,7 +252,6 @@ When one is decided, move the answer to the document it belongs to.
 |---|---|---|---|
 | 1 | Is the site on Vercel QA or production? | QA until the security fixes are in, like prostore | the [runbook](runbook.md#environments) |
 | 2 | Is this a product, or a portfolio project? | If only a portfolio: sample properties, and sign-in only for people you invite | how much of this plan to do |
-| 3 | When a property is deleted, what happens to messages about it? | Keep them, marked "Deleted property" | F-03 |
 | 5 | Who checks listings and messages, and how does someone report one? | An email address in the footer | a release |
 | 6 | Are the problem and business requirements in the [specification](specification.md) right? They were worked out from the code | | the specification |
 | 7 | How long are accounts and messages kept, and how does someone get or delete theirs? | | a release |

@@ -8,7 +8,7 @@ production, rename "Unreleased" to its version, date and commit, and start a new
 
 ## Unreleased
 
-Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2](https://github.com/jstoops/next-property/pull/2). After that: [#6](https://github.com/jstoops/next-property/pull/6), [#7](https://github.com/jstoops/next-property/pull/7), [#8](https://github.com/jstoops/next-property/pull/8), [#9](https://github.com/jstoops/next-property/pull/9), [#10](https://github.com/jstoops/next-property/pull/10), [#11](https://github.com/jstoops/next-property/pull/11), [#12](https://github.com/jstoops/next-property/pull/12) and [#13](https://github.com/jstoops/next-property/pull/13).
+Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2](https://github.com/jstoops/next-property/pull/2). After that: [#6](https://github.com/jstoops/next-property/pull/6), [#7](https://github.com/jstoops/next-property/pull/7), [#8](https://github.com/jstoops/next-property/pull/8), [#9](https://github.com/jstoops/next-property/pull/9), [#10](https://github.com/jstoops/next-property/pull/10), [#11](https://github.com/jstoops/next-property/pull/11), [#12](https://github.com/jstoops/next-property/pull/12), [#13](https://github.com/jstoops/next-property/pull/13) and [#14](https://github.com/jstoops/next-property/pull/14).
 
 ### Before deploying
 
@@ -17,6 +17,7 @@ Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2
 
 ### Security
 
+- **Messages** go to the owner of the property. Each field is checked and has a limit, and a person can send 10 an hour. ([#14](https://github.com/jstoops/next-property/pull/14))
 - **Private data:** each page sends the browser only the data that it uses, and a test lists it for every page. ([#12](https://github.com/jstoops/next-property/pull/12))
 - **Removed:** the example API routes `/api/properties` and `/api/properties/[id]`, which nothing used. ([#12](https://github.com/jstoops/next-property/pull/12))
 - **Mongoose 8 → 9,** with the MongoDB driver 6.22 → 7.10. `npm audit` is now clean for the live site. ([#10](https://github.com/jstoops/next-property/pull/10))
@@ -38,6 +39,9 @@ Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2
 
 ### Fixed
 
+- **Messages** opens when a property with messages was deleted, and shows "Deleted property". ([#14](https://github.com/jstoops/next-property/pull/14))
+- **A message shows who sent it,** and keeps its line breaks. ([#14](https://github.com/jstoops/next-property/pull/14))
+- **The contact form** keeps what was typed when something is wrong. ([#14](https://github.com/jstoops/next-property/pull/14))
 - **Sharing by email** opens in a new tab, so web mail such as Gmail no longer replaces the property's page. The email has the property's address once, not twice. ([#13](https://github.com/jstoops/next-property/pull/13))
 - **The map** on a property's page shows again. Mapbox now finds the address, instead of Google. ([#9](https://github.com/jstoops/next-property/pull/9))
 - **When there is no map,** the page says whether the address wasn't found or the map isn't available. ([#9](https://github.com/jstoops/next-property/pull/9))
@@ -48,6 +52,7 @@ Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2
 
 ### Changed
 
+- **A message needs a text.** It could be empty before. ([#14](https://github.com/jstoops/next-property/pull/14))
 - **The home page** is made for each visit, so a change in the database shows at once. Building the site needs no settings or database any more. ([#11](https://github.com/jstoops/next-property/pull/11))
 - **Only addresses in the US** are looked up, and a pin only shows when the address really matches. ([#9](https://github.com/jstoops/next-property/pull/9))
 - **The edit page** asks visitors to sign in, and only opens for the property's owner. ([#7](https://github.com/jstoops/next-property/pull/7))

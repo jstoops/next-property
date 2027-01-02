@@ -87,7 +87,7 @@ The home page shows it after the next change to any property, or a new deploymen
 **When:** it isn't allowed. Until there is a page for it, in `mongosh`:
 
 ```js
-db.messages.deleteMany({ property: ObjectId('<id>') })   // first: see F-03
+db.messages.deleteMany({ property: ObjectId('<id>') })
 db.properties.deleteOne({ _id: ObjectId('<id>') })
 ```
 
@@ -126,7 +126,6 @@ See [Regular maintenance](maintenance-plan.md#regular-maintenance) in the plan.
 |---|---|---|
 | Every page takes 10 seconds and fails | the database can't be reached (F-08). "MongoServerSelectionError" is in the log | MongoDB's status and network access |
 | "Something Went Wrong" after Add Property | the pictures are more than 1 MB together (F-02): `Body exceeded 1 MB limit` in the log | smaller pictures, until it's fixed |
-| Messages doesn't open for one person | a message about a deleted property (F-03) | delete that message |
 | An owner's name is gone from a property | F-01 | until it's fixed, set `seller_info.name` in the database after each edit: the edit form can't save it |
 | Google says `redirect_uri_mismatch` | the site's address isn't in the OAuth client | add it |
 | "The map isn't available right now" | Mapbox can't be reached, or refuses the token: a wrong limit on addresses, or the free amount is used up. The browser's console says which | Mapbox |
