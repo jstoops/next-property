@@ -19,7 +19,7 @@ Give the new session access to both repositories, `next-property` and `security-
 
 ## Where it stopped
 
-Last updated 2027-01-01.
+Last updated 2027-01-02.
 
 - The site has unit tests (#1) and updated packages (#2). Then came the documents: these were written from a review of the code (#3), the
   original build notes were added (#4), and tidying those was planned (#5).
@@ -30,8 +30,9 @@ Last updated 2027-01-01.
 - **On the live site, the maintainer tried** signing in, adding a property with a photo and editing it on 2026-12-31: they work. The map didn't: Mapbox now finds
   the address too, instead of Google (#9). The maintainer checked that on the live site: it works.
 - **Mongoose 9** and more database tests came with #10. `npm audit` is clean for the live site.
-- **Private data:** pages send the browser only what it uses, and the example API routes are gone. In #12.
-- 148 unit tests pass with 100% coverage, and 122 database tests. The build needs no settings or database.
+- **Private data:** pages send the browser only what it uses, and the example API routes are gone, in #12. The maintainer checked it on the live site: it works.
+- **Sharing by email** opens in a new tab, in #13.
+- 149 unit tests pass with 100% coverage, and 122 database tests. The build needs no settings or database.
 - Vercel deploys every push: a preview for a branch, and the site itself for `main`. **So merging is releasing.** Previews worked on
   2026-12-24.
 - **CI, CodeQL and lint** came with #11. `main` only takes pull requests that pass them.
@@ -39,7 +40,7 @@ Last updated 2027-01-01.
 
 ## What to do next
 
-1. **Merge the private data fixes** (#12), if that isn't done, and check a property's page, the profile and the messages on the live site.
+1. **Merge sharing by email** (#13), if that isn't done, and try it on the live site.
 2. **[Messages](maintenance-plan.md#2-security-review-and-fixes),** the next area of the security fixes, with F-12.
 
 What comes after is in the plan's [order of work](maintenance-plan.md#order-of-work).

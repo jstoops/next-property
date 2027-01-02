@@ -8,7 +8,7 @@ production, rename "Unreleased" to its version, date and commit, and start a new
 
 ## Unreleased
 
-Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2](https://github.com/jstoops/next-property/pull/2). After that: [#6](https://github.com/jstoops/next-property/pull/6), [#7](https://github.com/jstoops/next-property/pull/7), [#8](https://github.com/jstoops/next-property/pull/8), [#9](https://github.com/jstoops/next-property/pull/9), [#10](https://github.com/jstoops/next-property/pull/10), [#11](https://github.com/jstoops/next-property/pull/11) and [#12](https://github.com/jstoops/next-property/pull/12).
+Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2](https://github.com/jstoops/next-property/pull/2). After that: [#6](https://github.com/jstoops/next-property/pull/6), [#7](https://github.com/jstoops/next-property/pull/7), [#8](https://github.com/jstoops/next-property/pull/8), [#9](https://github.com/jstoops/next-property/pull/9), [#10](https://github.com/jstoops/next-property/pull/10), [#11](https://github.com/jstoops/next-property/pull/11), [#12](https://github.com/jstoops/next-property/pull/12) and [#13](https://github.com/jstoops/next-property/pull/13).
 
 ### Before deploying
 
@@ -38,6 +38,7 @@ Merged 2026-10-07: [#1](https://github.com/jstoops/next-property/pull/1) and [#2
 
 ### Fixed
 
+- **Sharing by email** opens in a new tab, so web mail such as Gmail no longer replaces the property's page. The email has the property's address once, not twice. ([#13](https://github.com/jstoops/next-property/pull/13))
 - **The map** on a property's page shows again. Mapbox now finds the address, instead of Google. ([#9](https://github.com/jstoops/next-property/pull/9))
 - **When there is no map,** the page says whether the address wasn't found or the map isn't available. ([#9](https://github.com/jstoops/next-property/pull/9))
 - **Signing in on a phone:** "Login or Register" in the menu did nothing. ([#8](https://github.com/jstoops/next-property/pull/8))
