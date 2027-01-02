@@ -63,7 +63,7 @@ In the **owner's** browser, signed out.
 | 3 | P1 | On the home page, search for part of a city's name | Only properties with that text in the name, description or address show | ☐ | ☐ |
 | 4 |  | Search for `(`, and then for `A & B` | A list or "No search results found" shows, never an error | ☐ | ☐ |
 | 5 | P1 | Open a property. Select a picture, and close it | The details, prices and amenities show. The map has a pin at the address. The picture shows large | ☐ | ☐ |
-| 6 |  | Under Share This Property, select the email icon | A new email has the property's address, and that address opens the same property | ☐ | ☐ |
+| 6 |  | Under Share This Property, select the email icon | A new email has the property's address, the property's page stays open, and that address opens the same property | ☐ | ☐ |
 
 ## 2. List a property
 

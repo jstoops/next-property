@@ -13,7 +13,7 @@ Checked 2026-12-31, after the update to Mongoose 9, with Node.js 24.
 
 | Check | Result |
 |---|---|
-| Unit tests (`npm run test:coverage`) | 148 pass |
+| Unit tests (`npm run test:coverage`) | 149 pass |
 | Coverage | 100% of statements, branches, functions and lines, which is also the minimum |
 | Lint (`npm run lint`) | clean, also of warnings |
 | Build (`npm run build`) | works, without settings or a database |
@@ -146,6 +146,7 @@ reproducing.
 | F-10 | On a phone, "Login or Register" in the ☰ menu did nothing, so nobody could sign in from there | Reported by the maintainer 2026-12-31, on the live site | **Fixed** in [#8](https://github.com/jstoops/next-property/pull/8): it does the same as the button on a wide screen |
 | F-11 | The map never shows: every property says "No location data found". Google refuses the lookups, as the project has no billing | Reported by the maintainer 2026-12-31, and seen on the live site | **Fixed** in [#9](https://github.com/jstoops/next-property/pull/9): Mapbox finds the address, and the page says whether it's the address or the map that is the problem ([DD-13](architecture.md#design-decision-log)) |
 | F-12 | A message doesn't show the name of who sent it, though the form asks for it | Read | Show it on the card, and send it to the page |
+| F-13 | Sharing by email with web mail, such as Gmail, replaces the property's page. The email has the address twice | Reported by the maintainer 2027-01-02 on the live site, and seen in a browser | **Fixed** in [#13](https://github.com/jstoops/next-property/pull/13): a link that opens a new tab |
 
 ### 6. Do the UAT script once
 

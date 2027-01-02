@@ -17,11 +17,6 @@ jest.mock('react-share', () => ({
       {children}
     </button>
   ),
-  EmailShareButton: ({ url, subject, body, children }) => (
-    <button data-testid='email' data-url={url} data-subject={subject} data-body={body}>
-      {children}
-    </button>
-  ),
   FacebookIcon: () => <span>Facebook</span>,
   TwitterIcon: () => <span>Twitter</span>,
   WhatsappIcon: () => <span>Whatsapp</span>,
@@ -49,9 +44,23 @@ describe('ShareButtons', () => {
       'CabinOrCottageForRent'
     );
     expect(screen.getByTestId('whatsapp')).toHaveAttribute('data-separator', ':: ');
-    expect(screen.getByTestId('email')).toHaveAttribute(
-      'data-body',
-      `Check out this property listing: ${url}`
+  });
+
+  it('opens an email in a new tab, with the address of the property once', () => {
+    render(
+      <ShareButtons
+        property={{ _id: 'prop1', name: 'Bed & Breakfast', type: 'Room' }}
+      />
     );
+
+    const link = screen.getByRole('link', { name: 'Share by email' });
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+
+    const [, fields] = link.getAttribute('href').split('mailto:?');
+    expect(Object.fromEntries(new URLSearchParams(fields))).toEqual({
+      subject: 'Bed & Breakfast',
+      body: 'Check out this property listing: https://propertypulse.test/properties/prop1',
+    });
   });
 });

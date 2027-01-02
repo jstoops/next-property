@@ -36,6 +36,7 @@ What the review covered, and what each fix must prove, is the table in [task 2 o
 |---|---|---|---|
 | [#7](https://github.com/jstoops/next-property/pull/7) | A property can only be changed by its owner, with the check and the change in one step | High | 2026-12-31 |
 | [#6](https://github.com/jstoops/next-property/pull/6), [#10](https://github.com/jstoops/next-property/pull/10) | The packages on the site have no known weaknesses, by `npm audit --omit=dev` | High | 2027-01-01 |
+| [#12](https://github.com/jstoops/next-property/pull/12) | Pages send the browser only the data that they use. The example API routes are gone | High | 2027-01-02 |
 | [#7](https://github.com/jstoops/next-property/pull/7) | The edit page only opens for the property's owner | Medium | 2026-12-31 |
 | [#7](https://github.com/jstoops/next-property/pull/7) | Actions only take ids as text | Low | 2026-12-31 |
 

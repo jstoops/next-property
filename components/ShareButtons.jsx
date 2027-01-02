@@ -3,7 +3,6 @@ import {
   FacebookShareButton,
   TwitterShareButton,
   WhatsappShareButton,
-  EmailShareButton,
   FacebookIcon,
   TwitterIcon,
   WhatsappIcon,
@@ -12,6 +11,11 @@ import {
 
 const ShareButtons = ({ property }) => {
   const shareUrl = `${process.env.NEXT_PUBLIC_DOMAIN}/properties/${property._id}`;
+  const email = `mailto:?subject=${encodeURIComponent(
+    property.name
+  )}&body=${encodeURIComponent(
+    `Check out this property listing: ${shareUrl}`
+  )}`;
 
   return (
     <>
@@ -43,13 +47,15 @@ const ShareButtons = ({ property }) => {
           <WhatsappIcon size={40} round={true} />
         </WhatsappShareButton>
 
-        <EmailShareButton
-          url={shareUrl}
-          subject={property.name}
-          body={`Check out this property listing: ${shareUrl}`}
+        {/* A link, as the button of react-share opens web mail over this page */}
+        <a
+          href={email}
+          target='_blank'
+          rel='noopener noreferrer'
+          aria-label='Share by email'
         >
           <EmailIcon size={40} round={true} />
-        </EmailShareButton>
+        </a>
       </div>
     </>
   );
