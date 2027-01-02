@@ -108,7 +108,7 @@ describe('MessageCard', () => {
 
     expect(
       screen.getByRole('link', { name: 'a@example.com?cc=b@example.com' })
-    ).toHaveAttribute('href', 'mailto:a@example.com%3Fcc%3Db%40example.com');
+    ).toHaveAttribute('href', 'mailto:a@example.com%3Fcc%3Db@example.com');
   });
 
   it('deletes an unread message and lowers the unread count', async () => {

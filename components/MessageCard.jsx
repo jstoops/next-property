@@ -25,6 +25,12 @@ const MessageCard = ({ message }) => {
     toast.success('Message Deleted');
   };
 
+  // Only the address, whatever else is in it
+  const mailTo = `mailto:${message.email
+    .split('@')
+    .map(encodeURIComponent)
+    .join('@')}`;
+
   if (isDeleted) {
     return <p>Deleted message</p>;
   }
@@ -48,7 +54,7 @@ const MessageCard = ({ message }) => {
         </li>
         <li>
           <strong>Reply Email:</strong>{' '}
-          <a href={`mailto:${encodeURIComponent(message.email).replace('%40', '@')}`} className='text-blue-500'>
+          <a href={mailTo} className='text-blue-500'>
             {message.email}
           </a>
         </li>
