@@ -136,8 +136,7 @@ const pages = {
     sends: {
       BookmarkButton: ['property._id'],
       ShareButtons: ['property._id', 'property.name', 'property.type'],
-      // The form sends the message to this owner
-      PropertyContactForm: ['property._id', 'property.owner'],
+      PropertyContactForm: ['property._id'],
       PropertyMap: location,
       PropertyImages: ['images'],
     },
@@ -181,6 +180,7 @@ const pages = {
       MessageCard: [
         'message._id',
         'message.read',
+        'message.name',
         'message.body',
         'message.email',
         'message.phone',

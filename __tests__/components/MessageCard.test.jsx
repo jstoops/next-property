@@ -26,6 +26,7 @@ jest.mock('@/app/actions/getUnreadMessageCount', () => jest.fn());
 const message = {
   _id: 'm1',
   read: false,
+  name: 'Grace Hopper',
   body: 'Is this still available?',
   email: 'buyer@example.com',
   phone: '555-0100',
@@ -87,6 +88,27 @@ describe('MessageCard', () => {
     expect(toast.success).toHaveBeenCalledWith('Marked as new');
     expect(screen.getByText('New')).toBeInTheDocument();
     expect(screen.getByTestId('unread')).toHaveTextContent('4');
+  });
+
+  it('shows who sent it', () => {
+    renderCard();
+
+    expect(screen.getByText('Grace Hopper')).toBeInTheDocument();
+  });
+
+  it('still shows when the property was deleted', () => {
+    renderCard({ ...message, property: null });
+
+    expect(screen.getByText('Deleted property')).toBeInTheDocument();
+    expect(screen.getByText(message.body)).toBeInTheDocument();
+  });
+
+  it('only puts the address in the email link', () => {
+    renderCard({ ...message, email: 'a@example.com?cc=b@example.com' });
+
+    expect(
+      screen.getByRole('link', { name: 'a@example.com?cc=b@example.com' })
+    ).toHaveAttribute('href', 'mailto:a@example.com%3Fcc%3Db%40example.com');
   });
 
   it('deletes an unread message and lowers the unread count', async () => {

@@ -3,6 +3,7 @@ import { useEffect, useActionState } from 'react';
 import { useSession } from 'next-auth/react';
 import { toast } from 'react-toastify';
 import addMessage from '@/app/actions/addMessage';
+import { messageLimits } from '@/utils/checkMessage';
 import SubmitMessageButton from './SubmitMessageButton';
 
 const PropertyContactForm = ({ property }) => {
@@ -34,12 +35,6 @@ const PropertyContactForm = ({ property }) => {
             name='property'
             defaultValue={property._id}
           />
-          <input
-            type='hidden'
-            id='recipient'
-            name='recipient'
-            defaultValue={property.owner}
-          />
           <div className='mb-4'>
             <label
               className='block text-gray-700 text-sm font-bold mb-2'
@@ -51,6 +46,8 @@ const PropertyContactForm = ({ property }) => {
               className='shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline'
               id='name'
               name='name'
+              maxLength={messageLimits.name}
+              defaultValue={state.values?.name}
               type='text'
               placeholder='Enter your name'
               required
@@ -67,6 +64,8 @@ const PropertyContactForm = ({ property }) => {
               className='shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline'
               id='email'
               name='email'
+              maxLength={messageLimits.email}
+              defaultValue={state.values?.email}
               type='email'
               placeholder='Enter your email'
               required
@@ -83,6 +82,8 @@ const PropertyContactForm = ({ property }) => {
               className='shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline'
               id='phone'
               name='phone'
+              maxLength={messageLimits.phone}
+              defaultValue={state.values?.phone}
               type='text'
               placeholder='Enter your phone number'
             />
@@ -98,7 +99,10 @@ const PropertyContactForm = ({ property }) => {
               className='shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 h-44 focus:outline-none focus:shadow-outline'
               id='message'
               name='message'
+              maxLength={messageLimits.message}
+              defaultValue={state.values?.message}
               placeholder='Enter your message'
+              required
             ></textarea>
           </div>
           <div>

@@ -23,7 +23,7 @@ const PropertyPage = async ({ params }) => {
   }
 
   const property = convertToSerializeableObject(propertyDoc);
-  const { _id, owner, name, type } = property;
+  const { _id, name, type } = property;
 
   return (
     <>
@@ -46,7 +46,7 @@ const PropertyPage = async ({ params }) => {
               {/* These run in the browser, which gets all that they're given */}
               <BookmarkButton property={{ _id }} />
               <ShareButtons property={{ _id, name, type }} />
-              <PropertyContactForm property={{ _id, owner }} />
+              <PropertyContactForm property={{ _id }} />
             </aside>
           </div>
         </div>

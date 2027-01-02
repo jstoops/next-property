@@ -9,7 +9,16 @@ import addMessage from '@/app/actions/addMessage';
 import deleteMessage from '@/app/actions/deleteMessage';
 import markMessageAsRead from '@/app/actions/markMessageAsRead';
 import getUnreadMessageCount from '@/app/actions/getUnreadMessageCount';
-import { buildForm, messageId, missingId, sessionUser } from '../fixtures';
+import Property from '@/models/Property';
+import User from '@/models/User';
+import {
+  buildForm,
+  messageId,
+  missingId,
+  objectId,
+  propertyId,
+  sessionUser,
+} from '../fixtures';
 
 jest.mock('@/config/database', () => ({
   __esModule: true,
@@ -20,40 +29,51 @@ jest.mock('@/utils/getSessionUser', () => ({
   getSessionUser: jest.fn(),
 }));
 
-jest.mock('@/models/Message', () => {
-  const MessageModel = jest.fn().mockImplementation((data) => ({
-    ...data,
-    save: MessageModel.save,
-  }));
+jest.mock('@/models/Message', () => ({
+  __esModule: true,
+  default: { create: jest.fn(), findById: jest.fn(), countDocuments: jest.fn() },
+}));
 
-  MessageModel.save = jest.fn();
-  MessageModel.findById = jest.fn();
-  MessageModel.find = jest.fn();
-  MessageModel.countDocuments = jest.fn();
+jest.mock('@/models/Property', () => ({
+  __esModule: true,
+  default: { findById: jest.fn() },
+}));
 
-  return { __esModule: true, default: MessageModel };
-});
+jest.mock('@/models/User', () => ({
+  __esModule: true,
+  default: { updateOne: jest.fn() },
+}));
 
 describe('message actions', () => {
   beforeEach(() => {
     connectDB.mockClear();
     getSessionUser.mockReset();
     revalidatePath.mockClear();
-    Message.save.mockReset();
-    Message.save.mockResolvedValue(undefined);
+    Message.create.mockReset();
     Message.findById.mockReset();
     Message.countDocuments.mockReset();
   });
 
   describe('addMessage', () => {
     const fields = {
-      recipient: 'user-2',
-      property: 'prop1',
-      name: 'Grace Hopper',
+      property: propertyId,
+      name: ' Grace Hopper ',
       email: 'grace@example.com',
       phone: '555-0199',
       message: 'Is the condo available in June?',
     };
+    const owner = objectId('user-2');
+    const property = { _id: objectId(propertyId), owner };
+    const find = (found) =>
+      Property.findById.mockReturnValue({
+        lean: jest.fn().mockResolvedValue(found),
+      });
+
+    beforeEach(() => {
+      getSessionUser.mockResolvedValue(sessionUser);
+      find(property);
+      User.updateOne.mockResolvedValue({ matchedCount: 1 });
+    });
 
     it('requires a signed-in user', async () => {
       getSessionUser.mockResolvedValue(null);
@@ -61,32 +81,63 @@ describe('message actions', () => {
       await expect(addMessage({}, buildForm(fields))).resolves.toEqual({
         error: 'You must be logged in to send a message',
       });
-      expect(Message.save).not.toHaveBeenCalled();
+      expect(Message.create).not.toHaveBeenCalled();
     });
 
     it('rejects a message sent to yourself', async () => {
-      getSessionUser.mockResolvedValue(sessionUser);
+      find({ ...property, owner: objectId(sessionUser.userId) });
 
-      await expect(
-        addMessage({}, buildForm({ ...fields, recipient: sessionUser.user.id }))
-      ).resolves.toEqual({
+      await expect(addMessage({}, buildForm(fields))).resolves.toMatchObject({
         error: 'You can not send a message to yourself',
       });
-      expect(Message.save).not.toHaveBeenCalled();
+      expect(Message.create).not.toHaveBeenCalled();
     });
 
-    it('saves a message for another user', async () => {
-      getSessionUser.mockResolvedValue(sessionUser);
+    it.each([missingId, 'not-an-id'])(
+      'rejects a message about a property that is not there: %s',
+      async (id) => {
+        find(null);
 
+        await expect(
+          addMessage({}, buildForm({ ...fields, property: id }))
+        ).resolves.toMatchObject({ error: 'This property is no longer listed' });
+        expect(Message.create).not.toHaveBeenCalled();
+      }
+    );
+
+    it('says what is wrong, and gives back what was typed', async () => {
+      await expect(
+        addMessage({}, buildForm({ ...fields, email: 'grace' }))
+      ).resolves.toEqual({
+        error: 'Enter an email address, like name@example.com',
+        values: {
+          name: 'Grace Hopper',
+          email: 'grace',
+          phone: '555-0199',
+          message: 'Is the condo available in June?',
+        },
+      });
+      expect(Message.create).not.toHaveBeenCalled();
+    });
+
+    it('rejects a message after too many', async () => {
+      User.updateOne.mockResolvedValue({ matchedCount: 0 });
+
+      await expect(addMessage({}, buildForm(fields))).resolves.toMatchObject({
+        error: 'You have sent a lot of messages. Try again in an hour',
+      });
+      expect(Message.create).not.toHaveBeenCalled();
+    });
+
+    it('saves a message for the owner of the property', async () => {
       await expect(addMessage({}, buildForm(fields))).resolves.toEqual({
         submitted: true,
       });
 
-      expect(Message.save).toHaveBeenCalled();
-      expect(Message).toHaveBeenCalledWith({
+      expect(Message.create).toHaveBeenCalledWith({
         sender: 'user-1',
-        recipient: 'user-2',
-        property: 'prop1',
+        recipient: owner,
+        property: property._id,
         name: 'Grace Hopper',
         email: 'grace@example.com',
         phone: '555-0199',

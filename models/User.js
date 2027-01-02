@@ -20,6 +20,11 @@ const UserSchema = new Schema(
         ref: 'Property',
       },
     ],
+    // The newest first, to limit how many they can send
+    messagesSentAt: {
+      type: [Date],
+      select: false,
+    },
   },
   {
     timestamps: true,

@@ -8,7 +8,7 @@ import { requireSessionUser } from '@/utils/requireSessionUser';
 export const dynamic = 'force-dynamic';
 
 // Only what a card shows, as all of it goes to the browser
-const shown = 'property body email phone createdAt read';
+const shown = 'property name body email phone createdAt read';
 
 const MessagesPage = async () => {
   const { userId } = await requireSessionUser('/messages');
