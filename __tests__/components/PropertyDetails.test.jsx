@@ -3,7 +3,7 @@ import PropertyDetails from '@/components/PropertyDetails';
 import { sampleProperty } from '../fixtures';
 
 jest.mock('@/components/PropertyMap', () => ({ property }) => (
-  <div>Map for {property.name}</div>
+  <div>Map for {property.location.street}</div>
 ));
 
 describe('PropertyDetails', () => {
@@ -26,7 +26,7 @@ describe('PropertyDetails', () => {
     expect(screen.getByText('Wifi')).toBeInTheDocument();
     expect(screen.getByText('Gym/Fitness Center')).toBeInTheDocument();
     expect(screen.getByText(sampleProperty.description)).toBeInTheDocument();
-    expect(screen.getByText('Map for Seaside Condo')).toBeInTheDocument();
+    expect(screen.getByText('Map for 1 Bay St')).toBeInTheDocument();
   });
 
   it('shows a missing-rate marker when a rate is not offered', () => {

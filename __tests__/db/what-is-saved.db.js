@@ -200,7 +200,7 @@ describe('finding properties', () => {
 });
 
 describe('messages and accounts', () => {
-  it('shows unread messages first, with the property and sender', async () => {
+  it('shows unread messages first, with the property and how to reply', async () => {
     const property = await Property.create(listing());
     await Message.create(
       [
@@ -221,8 +221,8 @@ describe('messages and accounts', () => {
 
     expect(messages.map(({ body }) => body)).toEqual(['new', 'read']);
     expect(messages[0]).toMatchObject({
-      sender: { _id: renter.id, username: 'renter' },
-      property: { _id: property.id, name: 'A house' },
+      email: renter.email,
+      property: { name: 'A house' },
     });
   });
 

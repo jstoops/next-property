@@ -100,10 +100,10 @@ Only the maintainer can see most of these. Tick each one that matches, and add a
 **GitHub:**
 
 - [ ] **Account:** two-factor authentication on, and unused tokens, keys and apps removed.
-- [ ] **A ruleset for `main`:** block force pushes and deletion, and require CI once there is one.
+- [x] **A ruleset for `main`:** blocks force pushes and deletion, and requires a pull request, CI and CodeQL. Done 2027-01-01.
 - [ ] **Secret scanning and push protection:** on.
 - [ ] **Dependabot alerts:** on, and looked at.
-- [ ] **Code scanning:** CodeQL, on pull requests, `main` and weekly.
+- [x] **Code scanning:** CodeQL, on pull requests, `main` and weekly.
 - [ ] **Actions:** read-only token by default.
 
 ### 5. Decisions

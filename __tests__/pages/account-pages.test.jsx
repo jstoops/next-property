@@ -56,13 +56,13 @@ jest.mock('@/components/MessageCard', () => ({ message }) => (
   <article>
     <h2>{message.property.name}</h2>
     <p>{message._id}</p>
-    <span>{message.sender._id}</span>
   </article>
 ));
 
 function messageQuery(result) {
   const query = {
     sort: jest.fn(() => query),
+    select: jest.fn(() => query),
     populate: jest.fn(() => query),
     lean: jest.fn().mockResolvedValue(result),
   };
@@ -110,7 +110,10 @@ describe('account pages', () => {
 
     render(await ProfilePage());
 
-    expect(Property.find).toHaveBeenCalledWith({ owner: 'user-1' });
+    expect(Property.find).toHaveBeenCalledWith(
+      { owner: 'user-1' },
+      expect.any(Object)
+    );
     expect(screen.getByRole('heading', { name: 'Your Profile' })).toBeInTheDocument();
     expect(screen.getByText('Ada Lovelace')).toBeInTheDocument();
     expect(screen.getByText('ada@example.com')).toBeInTheDocument();
@@ -161,14 +164,12 @@ describe('account pages', () => {
     const unread = {
       _id: objectId('unread1'),
       read: false,
-      sender: { _id: objectId('sender1'), username: 'Grace' },
-      property: { _id: 'prop1', name: 'Seaside Condo' },
+      property: { name: 'Seaside Condo' },
     };
     const read = {
       _id: objectId('read1'),
       read: true,
-      sender: { _id: objectId('sender2'), username: 'Alan' },
-      property: { _id: 'prop2', name: 'Hill House' },
+      property: { name: 'Hill House' },
     };
     Message.find
       .mockReturnValueOnce(messageQuery([read]))
@@ -179,7 +180,6 @@ describe('account pages', () => {
     const headings = screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent);
     expect(headings).toEqual(['Seaside Condo', 'Hill House']);
     expect(screen.getByText('unread1')).toBeInTheDocument();
-    expect(screen.getByText('sender1')).toBeInTheDocument();
     expect(Message.find).toHaveBeenNthCalledWith(1, {
       recipient: 'user-1',
       read: true,

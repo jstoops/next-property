@@ -13,7 +13,17 @@ const ProfilePage = async () => {
 
   const { userId } = sessionUser;
 
-  const propertiesDocs = await Property.find({ owner: userId }).lean();
+  // Only what the list shows, as all of it goes to the browser
+  const propertiesDocs = await Property.find(
+    { owner: userId },
+    {
+      name: 1,
+      images: { $slice: 1 },
+      'location.street': 1,
+      'location.city': 1,
+      'location.state': 1,
+    }
+  ).lean();
   const properties = propertiesDocs.map(convertToSerializeableObject);
 
   return (
